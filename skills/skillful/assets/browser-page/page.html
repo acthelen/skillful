@@ -1,0 +1,209 @@
+<!doctype html>
+<!-- The page a person sees in the browser: in rounds of cards, then for the yes before building,
+     and once more with the finished skill. Every word that is not the skill's or a card's stands here, once, and
+     nowhere else. show-in-browser.mjs puts in what differs. The look is in style.css, what the
+     buttons do is in page.js. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>skillful</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main></main>
+
+<!-- The skill itself, in five parts. It stands on the left of every round, and of the last page -->
+<template id="skill">
+  <article class="skill" data-set="aria-label:skillLabel">
+    <h2 data-if="!other" data-word="part.name">Skill name</h2>
+    <h2 data-if="other" data-word="part.name.other">Name</h2>
+    <p class="name" data-text="called"></p>
+    <p class="line" data-md="line"></p>
+    <h2 data-word="part.description">Description</h2>
+    <p data-text="description"></p>
+    <h2 data-word="part.get">What you get</h2>
+    <div data-doc="getText"></div>
+    <h2 data-word="part.how">How it works</h2>
+    <div data-doc="howText"></div>
+  </article>
+</template>
+
+<!-- 1. A round: the skill as it is now, and beside it the cards, one at a time -->
+<template id="cards">
+  <p class="program" data-say="program"></p>
+  <h1 data-text="called"></h1>
+  <p class="lead" data-word="intro">Before we can build your skill, we must define the essence of what it is you'd like the skill to accomplish. You will be asked a series of hypotheticals below that are designed to probe the scope, functionality, and repeatability of the outcome you are seeking.</p>
+  <form class="beside">
+    <div data-use="skill"></div>
+    <section class="card" tabindex="-1" data-set="aria-label:cardLabel">
+      <p class="count"><span aria-live="polite"></span><progress value="0" max="1" aria-hidden="true"></progress></p>
+      <div class="body">
+        <fieldset class="sheet" data-each="cards" hidden>
+          <legend><small data-text="sideName"></small><span data-text="title"></span></legend>
+          <p data-md="scene"></p>
+          <blockquote data-if="about"><small data-text="aboutLabel"></small><span data-md="about"></span></blockquote>
+          <blockquote data-if="quote"><small data-say="from.card"></small><span data-md="quote"></span></blockquote>
+          <p data-if="gain"><b data-word="instead.gain">What you gain:</b> <span data-md="gain"></span></p>
+          <p data-if="lose"><b data-word="instead.lose">What you lose:</b> <span data-md="lose"></span></p>
+          <p class="hint" data-if="any" data-word="pick.any">Select all that fit.</p>
+          <label class="long" data-each="choices">
+            <input data-set="type:type name:name value:value">
+            <span><b data-md="say"></b><small data-if="for" data-md="for"></small></span>
+          </label>
+          <p class="why" data-if="open"><b data-word="why">Why this isn't obvious:</b> <span data-md="open"></span></p>
+          <label class="own" data-if="!fixed"><b>In your own words</b><textarea data-set="name:wordsName"></textarea></label>
+        </fieldset>
+        <div class="sheet end" hidden>
+          <h2>Your answers</h2>
+          <ol class="given"></ol>
+          <label class="own"><b>Anything else?</b><textarea name="comment"></textarea></label>
+        </div>
+      </div>
+      <p class="said" role="status"></p>
+      <p class="move">
+        <button type="button" data-go="back">Back</button>
+        <button type="button" data-go="next" class="yes">Next</button>
+        <button type="button" data-go="skip" class="plain">Let my agent decide</button>
+        <button type="submit" value="cards" class="yes" data-go="send">Submit</button>
+      </p>
+    </section>
+  </form>
+</template>
+
+<!-- 2. The final review, when nothing is left to ask: may it be built? -->
+<template id="yes">
+  <p class="program" data-say="program"></p>
+  <h1 data-text="called"></h1>
+  <p class="lead">Nothing is built yet. This is what your agent will build.</p>
+  <form class="beside">
+    <div data-use="skill"></div>
+    <section class="card" tabindex="-1" data-set="aria-label:cardLabel">
+      <p class="count"><span data-word="count.yes">Final review</span></p>
+      <div class="body">
+        <h2 data-if="!other" data-word="yes.title">Approve building this skill?</h2>
+        <h2 data-if="other" data-word="yes.title.other">Approve building this?</h2>
+        <label class="own"><b data-say="change"></b><textarea name="comment"></textarea></label>
+      </div>
+      <p class="said" role="status"></p>
+      <p class="move">
+        <button class="yes" type="submit" value="yes" data-if="!other" data-word="build">Build the skill</button>
+        <button class="yes" type="submit" value="yes" data-if="other" data-word="build.other">Build this</button>
+        <button type="submit" value="no" data-say="no"></button>
+      </p>
+    </section>
+  </form>
+</template>
+
+<!-- 3. The finished skill, before it is installed: the same page once more. What only the agent needs
+     to know, such as its files and checks, is not on it -->
+<template id="review">
+  <p class="program" data-say="program"></p>
+  <h1 data-text="called"></h1>
+  <p class="lead">The skill is built. Nothing is installed or published yet.</p>
+  <form class="beside">
+    <div class="built">
+      <div data-use="skill"></div>
+      <section data-if="online">
+        <h2 data-word="readme">The page on GitHub</h2>
+        <article class="gh" data-doc="readme"></article>
+      </section>
+    </div>
+    <section class="card" tabindex="-1" data-set="aria-label:cardLabel">
+      <div class="body">
+        <h2 data-word="install.title">Approve installing this skill?</h2>
+        <label class="own"><b data-say="change"></b><textarea name="comment"></textarea></label>
+      </div>
+      <p class="said" role="status"></p>
+      <p class="move">
+        <button class="yes" type="submit" value="yes" data-text="yesLabel"></button>
+        <button type="submit" value="no" data-say="no"></button>
+      </p>
+    </section>
+  </form>
+</template>
+
+<!-- What page.js and show-in-browser.mjs say, and what stands in more than one place, by name.
+     {…} is filled in. -->
+<template id="words">
+  <!-- in more than one place -->
+  <p data-word="program">/skillful</p>
+  <p data-word="change">Anything to change?</p>
+  <p data-word="no">Not yet, make changes first</p>
+  <!-- read aloud, never seen -->
+  <p data-word="label.skill">What your agent builds</p>
+  <p data-word="label.card">What you decide</p>
+  <!-- above a card: the side it asks about -->
+  <p data-word="side.breadth">What is covered</p>
+  <p data-word="side.repeat">What stays the same</p>
+  <p data-word="side.most">What matters most</p>
+  <p data-word="side.wrong">What could go wrong</p>
+  <p data-word="side.where">Where the skill goes</p>
+  <p data-word="side.instead">A skill, or something else?</p>
+  <!-- the last card of round 2, the same for every skill -->
+  <p data-word="where.title">Where should the skill go?</p>
+  <p data-word="where.scene">The skill will be installed on this computer, and can additionally be published to your GitHub. Nothing will be installed or published until you review the finished skill.</p>
+  <p data-word="computer.say">Only this computer</p>
+  <p data-word="computer.for">Nothing leaves this computer, and you need no account.</p>
+  <p data-word="github.say">Also my GitHub, only for me</p>
+  <p data-word="github.for">A copy you keep. One command installs the skill on another computer.</p>
+  <p data-word="public.say">Also my GitHub, for everybody</p>
+  <p data-word="public.for">Private first. You see what everybody will see, and say yes once more.</p>
+  <!-- the first card of round 2, only when your agent thinks it should not be a skill -->
+  <p data-word="instead.rule">Should this be instructions instead of a skill?</p>
+  <p data-word="instead.rule.yes">Implement instructions</p>
+  <p data-word="instead.automation">Should this be an automation instead of a skill?</p>
+  <p data-word="instead.automation.yes">Implement automation</p>
+  <p data-word="instead.script">Should this be a script instead of a skill?</p>
+  <p data-word="instead.script.yes">Implement script</p>
+  <p data-word="instead.prompt">Should this be a prompt instead of a skill?</p>
+  <p data-word="instead.prompt.yes">Implement prompt</p>
+  <p data-word="instead.part">Should this be added to a skill you have?</p>
+  <p data-word="instead.part.yes">Add to that skill</p>
+  <p data-word="instead.nothing">Does this need building at all?</p>
+  <p data-word="instead.nothing.yes">Build nothing</p>
+  <p data-word="instead.no">Keep it a skill</p>
+  <!-- the button on the last page -->
+  <p data-word="put.computer">Install the skill</p>
+  <p data-word="put.online">Install the skill and publish to my GitHub</p>
+  <!-- while they answer -->
+  <p data-word="count">Round {round} - ({at}/{all})</p>
+  <p data-word="count.fixed">Round {round}</p>
+  <p data-word="count.end">Round {round} - your answers</p>
+  <p data-word="edit">Change</p>
+  <p data-word="ask.pick">Select an answer, or write your own.</p>
+  <p data-word="ask.fixed">Select an answer.</p>
+  <p data-word="ask.change">Write what should change.</p>
+  <p data-word="agent">Your agent decides.</p>
+  <!-- after they send -->
+  <p data-word="sent.round">Sent. Your agent works in all of your answers and puts the next round here.</p>
+  <p data-word="sent.last">Sent. Your agent works in all of your answers and puts the final review here.</p>
+  <p data-word="sent.one">Sent. Your agent works in your answer and shows what comes next here.</p>
+  <p data-word="sent.build">Sent. Your agent starts building and shows you the result before anything is installed.</p>
+  <p data-word="sent.put">Sent. Your agent tells you when everything is done.</p>
+  <p data-word="sent.skill">Sent. Your agent makes the changes and shows them here.</p>
+  <p data-word="copy">This page can't send. Copy this to your agent:</p>
+  <!-- what is sent, in their name -->
+  <p data-word="to.cards">My answers to round {round}. Work all of them in, then ask what is still open. Don't build anything yet.</p>
+  <p data-word="to.cards.last">My answers to round {round}, the last one. Work all of them in, decide yourself what is still open, and show me the result. Don't build anything yet.</p>
+  <p data-word="to.one">My answer. Work that in and go on. Don't build anything yet.</p>
+  <p data-word="to.words">In my own words:</p>
+  <p data-word="to.agent">You decide.</p>
+  <p data-word="to.build">Yes, build the skill.</p>
+  <p data-word="to.build.other">Yes, build this.</p>
+  <p data-word="to.put">Yes, install the skill.</p>
+  <p data-word="to.put.online">Yes, install the skill and publish to my GitHub.</p>
+  <p data-word="to.skill">Not yet, make changes first.</p>
+  <p data-word="to.also">Also:</p>
+  <!-- above a line of the text, and above an answer of theirs -->
+  <p data-word="about">The skill currently says:</p>
+  <p data-word="about.other">The text currently says:</p>
+  <p data-word="from.card">You answered:</p>
+  <!-- only when all of it is shown as text, without a browser -->
+  <p data-word="text.cards">Answer the questions one by one.</p>
+</template>
+
+<script type="application/json" id="data"></script>
+<script type="module" src="page.js"></script>
+</body>
+</html>

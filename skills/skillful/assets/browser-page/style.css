@@ -1,0 +1,143 @@
+/* The look of the page, the same for everybody. A theme is the first block:
+   replace that, and nothing below. It is always light, on a dark screen too. */
+:root {
+  /* colors */
+  --paper: #fbfaf6;
+  --panel: #ffffff;
+  --ink: #1a1a1a;
+  --soft: #5a5a55;
+  --line: #cbc7bc;
+  --edge: #1a1a1a;
+  --accent: #1b3a6b;
+  --on-accent: #fbfaf6;
+  --good: #2d5f3f;
+  --warn: #6b4a00;
+  --mark-changed: #d9ead2;
+  /* type */
+  --font: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --caps: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --text: 18.5px;
+  --text-small: 15.5px;
+  --text-caps: 12.5px;
+  --text-lead: 19.5px;
+  --text-card: 24px;
+  --text-heading: 23px;
+  --text-name: 30px;
+  --text-title: clamp(28px, 5vw, 42px);
+  --leading: 1.45;
+  /* shape and space */
+  --border: 1px;
+  --radius: 0px;
+  --pad: 14px;
+  --row: 6px;
+  --gap: 20px;
+  --wide: 1240px;
+  --narrow: 800px;
+}
+:root { color-scheme: light; }
+
+/* the whole page */
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: var(--text)/var(--leading) var(--font); overflow-wrap: anywhere; }
+main { max-width: var(--wide); margin: 0 auto; padding: 10px 20px 60px; }
+main > :not(h1):not(form):not(.gh):not(.skill):not(section) { max-width: var(--narrow); }
+h1 { font-size: var(--text-title); font-weight: 600; line-height: 1.15; margin: 0 0 6px; }
+h2 { font-size: var(--text-heading); font-weight: 600; line-height: 1.25; margin: 30px 0 6px; }
+p { margin: 0 0 10px; }
+ul, ol { margin: 0 0 10px; padding-left: 22px; }
+li { margin: 5px 0; }
+a { color: var(--accent); }
+img { display: block; max-width: 100%; height: auto; margin: 0 auto 16px; }
+b { font-weight: 600; }
+small { color: var(--soft); font-size: var(--text-small); }
+small { display: block; line-height: 1.35; font-weight: 400; }
+/* a bar like that of a website: its line runs on to both edges of the window, beyond the column */
+.program { margin: 0 0 26px; padding-bottom: 10px; color: var(--soft); font-size: var(--text-small); line-height: 1.3; border-bottom: var(--border) solid; border-image: linear-gradient(var(--line) 0 0) 0 0 1 / 0 0 var(--border) / 0 100vw; }
+.lead { font-size: var(--text-lead); margin: 0 0 18px; }
+[hidden] { display: none !important; }
+
+/* the skill on the left, as long as its text; the card on the right stays in view beside it */
+.beside { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: var(--gap); align-items: start; }
+.skill { padding: 6px 24px 18px; background: var(--panel); border: var(--border) solid var(--edge); border-radius: var(--radius); }
+.skill h2 { margin: 16px 0 5px; padding-top: 14px; border-top: var(--border) solid var(--line); color: var(--soft); font: 600 var(--text-caps)/1.3 var(--caps); letter-spacing: 0.08em; text-transform: uppercase; }
+.skill h2:first-child { margin-top: 0; border-top: 0; }
+.skill > :last-child, .skill > :last-child > :last-child { margin-bottom: 0; }
+.skill .name { margin: 0; font-size: var(--text-name); font-weight: 600; line-height: 1.2; }
+.skill .line { margin: 6px 0 0; font-size: var(--text-card); line-height: 1.3; }
+.beside > .card { grid-column: 2; grid-row: 1; }
+.built > section { margin-top: 26px; }
+.built .gh { margin: 0; }
+.card { position: sticky; top: 12px; scroll-margin-top: 12px; background: var(--panel); border: var(--border) solid var(--edge); border-radius: var(--radius); }
+.card.tall { position: static; }
+.card:focus { outline: 0; }
+/* while a card flies: nothing gets a scroll bar from it, and the one in the air is on top */
+.turning { overflow-x: clip; }
+.card.copy, .card.above { z-index: 2; box-shadow: 0 10px 30px var(--line); }
+.card.above + .copy { z-index: 1; box-shadow: none; }
+.body { padding: var(--pad); }
+.body h2:first-child { margin-top: 0; }
+.card blockquote { margin: 0 0 10px; padding: 2px 0 2px 10px; border-left: 3px solid var(--accent); }
+.given .plain { padding: 2px 4px; }
+.count { display: flex; align-items: center; gap: 12px; margin: 0; padding: 8px var(--pad); border-bottom: var(--border) solid var(--edge); }
+.count span, legend small, button { font: 600 var(--text-caps)/1.3 var(--caps); letter-spacing: 0.08em; text-transform: uppercase; }
+.count progress { flex: 1; min-width: 60px; height: 6px; appearance: none; border: 0; background: var(--line); }
+.count progress::-webkit-progress-bar { background: var(--line); }
+.count progress::-webkit-progress-value { background: var(--accent); }
+.count progress::-moz-progress-bar { background: var(--accent); }
+.sheet > :last-child, .body > :last-child { margin-bottom: 0; }
+legend { float: left; width: 100%; margin: 0 0 6px; padding: 0; font-size: var(--text-card); font-weight: 600; line-height: 1.2; }
+legend + * { clear: both; }
+legend small { margin-bottom: 4px; }
+.hint { margin-bottom: 4px; color: var(--soft); font-size: var(--text-small); }
+.why { padding-top: 22px; border-top: var(--border) solid var(--line); font-size: var(--text-small); }
+.said { margin: 0; padding: 0 var(--pad); color: var(--good); font-weight: 600; font-size: var(--text-small); white-space: pre-line; }
+.said:empty { display: none; }
+.said.ask { color: var(--warn); }
+.move { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 10px var(--pad); }
+.card .move { border-top: var(--border) solid var(--line); }
+.card .said { padding-top: 8px; }
+
+/* answers and buttons */
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.long { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 9px; padding: var(--row) 6px; border-top: var(--border) solid var(--line); line-height: 1.3; cursor: pointer; }
+.long b { font-weight: 400; }
+.long:has(:checked) { background: var(--mark-changed); }
+.long:has(:checked) b { font-weight: 600; }
+.long:has(:checked) small { color: var(--ink); }
+.long input { width: 16px; height: 16px; margin: 4px 0 0; accent-color: var(--accent); }
+.own { display: block; }
+textarea { display: block; width: 100%; min-height: 58px; margin-top: 5px; padding: 7px; font: inherit; color: var(--ink); background: var(--paper); border: var(--border) solid var(--edge); border-radius: var(--radius); }
+button { padding: 10px 14px; color: var(--accent); background: none; border: var(--border) solid var(--accent); border-radius: var(--radius); cursor: pointer; }
+button.yes { color: var(--on-accent); background: var(--accent); }
+button:disabled { opacity: 0.5; cursor: default; }
+button.plain { padding-left: 6px; padding-right: 6px; border-color: transparent; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* code, on the page for GitHub */
+pre { margin: 0 0 16px; padding: 14px; overflow-x: auto; overflow-wrap: normal; font: 13.6px/1.45 var(--mono); background: var(--panel); border: var(--border) solid var(--line); }
+code { font: 0.86em var(--mono); }
+
+/* a page as GitHub shows it: GitHub's own colors, whatever the theme */
+.skill { max-width: 900px; }
+.gh { --bg: #fff; --fg: #1f2328; --rule: #d1d9e0; --code: #f6f8fa; --link: #0969da; --quote: #59636e; max-width: 900px; padding: 22px 26px; font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: var(--fg); background: var(--bg); border: var(--border) solid var(--edge); }
+.gh h1, .gh h2 { margin: 24px 0 16px; padding-bottom: 7px; font-size: 24px; font-weight: 600; border-bottom: 1px solid var(--rule); }
+.gh h1 { margin-top: 0; font-size: 32px; }
+.gh h3 { margin: 18px 0 16px; font-size: 20px; }
+.gh p, .gh ul, .gh ol { margin: 0 0 16px; }
+.gh blockquote { margin: 0 0 16px; padding: 0 16px; color: var(--quote); border-left: 4px solid var(--rule); }
+.gh blockquote > :last-child { margin-bottom: 0; }
+.gh a, .gh .link { color: var(--link); text-decoration: underline; }
+.gh pre, .gh code { background: var(--code); border: 0; }
+.gh code { padding: 1px 5px; border-radius: 5px; }
+.gh table { display: block; overflow-x: auto; margin: 0 0 16px; border-collapse: collapse; }
+.gh td, .gh th { padding: 6px 12px; text-align: left; border: 1px solid var(--rule); }
+.gh .center { text-align: center; }
+
+/* a phone: the skill first, and the card under it */
+@media (max-width: 760px) {
+  .beside { grid-template-columns: minmax(0, 1fr); }
+  .beside > .card { grid-column: 1; grid-row: 2; position: static; }
+  .skill { padding: 2px 16px 14px; }
+  .gh { padding: 16px 14px; }
+}

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img">
+<title>{{What the picture shows, as in the alt text}}</title>
+<!-- What a text looks like, once for each role. Same role, same class, in every window -->
+<style>
+.heading { font: 700 24px ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; fill: #55636e; }
+.window-title { font: 600 20px ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; fill: #55636e; }
+.message { font: 500 20px ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; fill: #e8e6df; }
+.title { font: 700 22px ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; fill: #1d2730; }
+.rule { font: 600 19px ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; fill: #1d2730; }
+.number { font: 700 17px ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; fill: #fffdf8; }
+.note { font: 400 18px ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; fill: #55636e; }
+</style>
+<!-- The paper behind it, so that it reads on a white page and on a dark one -->
+<rect x="1" y="1" width="958" height="558" rx="18" fill="#f4f1ea" stroke="#cfd3d0" stroke-width="2"/>
+<text class="heading" x="246" y="48" text-anchor="middle">You ask</text>
+<text class="heading" x="714" y="48" text-anchor="middle">You get</text>
+
+<!-- Left: the chat. The person on the right side of it, the agent on the left -->
+<rect x="32" y="72" width="428" height="456" rx="12" fill="#171d23" stroke="#cfd3d0" stroke-width="2"/>
+<path d="M32 114V84a12 12 0 0 1 12-12H448a12 12 0 0 1 12 12V114Z" fill="#ebe7dd" stroke="#cfd3d0" stroke-width="2"/>
+<g fill="#9db2bd"><circle cx="54" cy="93" r="6"/><circle cx="74" cy="93" r="6"/><circle cx="94" cy="93" r="6"/></g>
+<text class="window-title" x="246" y="100" text-anchor="middle">Agent</text>
+<rect x="132" y="136" width="308" height="86" rx="12" fill="#2b3741"/>
+<text class="message" x="150" y="172">{{What they have in front}}</text>
+<text class="message" x="150" y="200">{{of them, in their words}}</text>
+<rect x="52" y="268" width="316" height="96" rx="12" fill="none" stroke="#3b4852" stroke-width="2"/>
+<text class="message" x="70" y="308">{{What the agent answers}}</text>
+<text class="message" x="70" y="336">{{or asks, in two lines}}</text>
+<!-- The call that starts it all, exactly as it is typed: a message like the others, with no color and no number -->
+<rect x="132" y="410" width="308" height="86" rx="12" fill="#2b3741"/>
+<text class="message" x="150" y="446">/{{name}}</text>
+<text class="message" x="150" y="474">{{a real request}}</text>
+
+<path d="M470 300H490M482 292L490 300L482 308" fill="none" stroke="#55636e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+<!-- Right, above: the skill file, with the two rules that show in the result -->
+<rect x="500" y="72" width="428" height="204" rx="12" fill="#fffdf8" stroke="#cfd3d0" stroke-width="2"/>
+<path d="M500 114V84a12 12 0 0 1 12-12H916a12 12 0 0 1 12 12V114Z" fill="#ebe7dd" stroke="#cfd3d0" stroke-width="2"/>
+<g fill="#9db2bd"><circle cx="522" cy="93" r="6"/><circle cx="542" cy="93" r="6"/><circle cx="562" cy="93" r="6"/></g>
+<text class="window-title" x="714" y="100" text-anchor="middle">SKILL.md</text>
+<text class="title" x="520" y="146">/{{name}}</text>
+<rect x="548" y="162" width="352" height="42" rx="8" fill="#dcefd9"/>
+<text class="rule" x="566" y="190">{{one rule of the skill}}</text>
+<circle cx="532" cy="183" r="13" fill="#2a6e37" stroke="#fffdf8" stroke-width="2"/><text class="number" x="532" y="189" text-anchor="middle">1</text>
+<rect x="548" y="214" width="352" height="42" rx="8" fill="#dcefd9"/>
+<text class="rule" x="566" y="242">{{another rule}}</text>
+<circle cx="532" cy="235" r="13" fill="#2a6e37" stroke="#fffdf8" stroke-width="2"/><text class="number" x="532" y="241" text-anchor="middle">2</text>
+
+<!-- Right, below: the result, as it looks where they get it. Redraw what is in this window -->
+<rect x="500" y="294" width="428" height="234" rx="12" fill="#fffdf8" stroke="#cfd3d0" stroke-width="2"/>
+<path d="M500 336V306a12 12 0 0 1 12-12H916a12 12 0 0 1 12 12V336Z" fill="#ebe7dd" stroke="#cfd3d0" stroke-width="2"/>
+<g fill="#9db2bd"><circle cx="522" cy="315" r="6"/><circle cx="542" cy="315" r="6"/><circle cx="562" cy="315" r="6"/></g>
+<text class="window-title" x="714" y="322" text-anchor="middle">{{Where they see it}}</text>
+<text class="title" x="520" y="367">{{The result's first line}}</text>
+<rect x="548" y="382" width="352" height="42" rx="8" fill="#dcefd9"/>
+<text class="rule" x="566" y="410">{{the first rule, kept}}</text>
+<circle cx="532" cy="403" r="13" fill="#2a6e37" stroke="#fffdf8" stroke-width="2"/><text class="number" x="532" y="409" text-anchor="middle">1</text>
+<rect x="548" y="434" width="352" height="42" rx="8" fill="#dcefd9"/>
+<text class="rule" x="566" y="462">{{the second rule, kept}}</text>
+<circle cx="532" cy="455" r="13" fill="#2a6e37" stroke="#fffdf8" stroke-width="2"/><text class="number" x="532" y="461" text-anchor="middle">2</text>
+<text class="note" x="520" y="507">{{The rest of what they get}}</text>
+</svg>
