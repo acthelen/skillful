@@ -29,8 +29,8 @@ const listed = (points, mark) => (Array.isArray(points) ? points.map((one, i) =>
 // --- the back of the sheet: how the skill is built, from the slot "back" of draft.json ---
 // Files of the skill itself. Every other one is made on the person's computer while it is used.
 export const INSIDE = /^(?:SKILL\.md$|(?:scripts|references|assets)\/)/;
-export const baseName = (path) => path.split("/").at(-1);
-export const headOf = (line) => (line.match(/^\*\*(.+?)\*\*/)?.[1] ?? line).replace(/[.:]$/, "");
+const baseName = (path) => path.split("/").at(-1);
+const headOf = (line) => (line.match(/^\*\*(.+?)\*\*/)?.[1] ?? line).replace(/[.:]$/, "");
 // Paths as folders in folders. A folder with nothing in it but one folder stands in one line with it.
 function branches(files) {
   const root = new Map();
@@ -48,35 +48,26 @@ function branches(files) {
   });
   return listing(root);
 }
-const labelOf = (one) => (/[\\/]/.test(one) ? baseName(one) : one.replace(/^(?:your|the) /, (first) => first[0].toUpperCase() + first.slice(1)));
 function backOf({ back, name, other }, word) {
   if (!back) return {};
   const { files } = back;
-  // What starts by itself has a name on each kind of computer.
-  const clocks = back.ways.flatMap(({ steps }) => steps.flatMap((one) => one.on ?? []));
   const who = (one) => {
-    if (one === "itself") return { kind: "other", whoName: [...new Set(clocks.map((clock) => clock.name))].join(" / ") };
-    const kind = ["you", "agent"].includes(one) ? one : files.some(({ path }) => path === one) && /^scripts\//.test(one) ? "script" : "other";
-    return { kind, whoName: ["you", "agent"].includes(one) ? word(`who.${one}`) : labelOf(one) };
+    const kind = ["you", "agent"].includes(one) ? one : files.some(({ path }) => path === one) && one.startsWith("scripts/") ? "script" : "other";
+    return { kind, whoName: ["you", "agent"].includes(one) ? word(`who.${one}`) : baseName(one) };
   };
   const [mine, theirs] = [files.filter(({ path }) => INSIDE.test(path)), files.filter(({ path }) => !INSIDE.test(path))];
   return {
-    backLabel: word("label.back"), short: back.short,
+    ...back, backLabel: word("label.back"),
     result: back.result.map((one) => ({ ...one, ...who(one.by) })),
     ways: back.ways.map(({ when, steps }) => ({ when, steps: steps.map((one, i) => ({
       names: one.on ? one.on.map((clock) => `${clock.name} (${clock.on})`) : [one.decides ? word("who.decides") : who(one.who).whoName],
       says: one.decides ?? one.does, shape: `${who(one.who).kind}${one.decides ? " decides" : ""}`, yes: Boolean(steps[i - 1]?.no),
       asides: ["free", "no", "stops", "set", "asleep", "off"].filter((tone) => one[tone]).map((tone) => ({ tone, label: word(`aside.${tone}`), text: one[tone] })),
-      held: one.held?.stops ?? "", heldBy: one.held ? labelOf(one.held.by) : "", loose: Boolean(one.decides && !one.held),
+      held: one.held?.stops ?? "", heldBy: one.held ? baseName(one.held.by) : "", loose: Boolean(one.decides && !one.held),
     })) })),
-    anyHeld: back.ways.some(({ steps }) => steps.some((one) => one.held)),
-    anyOther: back.ways.some(({ steps }) => steps.some((one) => who(one.who).kind === "other")),
-    outside: back.outside.map((one) => ({ ...one, label: labelOf(one.name) })),
     scripts: files.filter((one) => /^scripts\//.test(one.path)).map((one) => ({ label: baseName(one.path), functions: one.does })),
-    fails: back.fails.map((one) => ({ ifText: one.if, then: one.then })),
     keeps: back.keeps.map(({ line, by }) => ({ promise: headOf(line), keepers: by.map((one) => ({ ...who(one.who), means: one.how })) })),
     setup: back.setup.map((one) => ({ ...one, ...who(one.who) })),
-    commands: back.commands,
     entries: [
       ...(mine.length ? [{ label: `${name}/`, purpose: other ? "" : word("files.skill"), entries: branches(mine) }] : []),
       ...branches(theirs).map((one) => ({ ...one, purpose: one.purpose || word("files.computer") })),
@@ -92,16 +83,16 @@ export function backInWords(data, word) {
   return [
     part("short", [back.short]),
     part("result", back.result.map((one) => `  ${one.text}   <- ${one.whoName}: ${one.note}`)),
-    part("ways", [word(back.anyHeld ? "back.ways.note" : "back.ways.none"), ...(back.anyOther ? [word("back.ways.other")] : []), ...back.ways.flatMap(({ when, steps }) => [`  ${when}`, ...steps.flatMap((one, i) => [
+    part("ways", [word("back.ways.note"), ...back.ways.flatMap(({ when, steps }) => [`  ${when}`, ...steps.flatMap((one, i) => [
       `  ${i + 1}. ${one.names.join(", ")}${one.shape.endsWith("decides") ? "" : ":"} ${one.says}`, ...one.asides.map(({ label, text }) => `       ${label} ${text}`),
       ...(one.held ? [`       ${one.heldBy} ${word("held")} ${one.held}`] : []), ...(one.loose ? [`       ${word("loose")}`] : []),
     ])])]),
-    ...(back.outside.length ? [part("outside", back.outside.map((one) => `  ${one.label} - ${one.is}\n    ${one.how}`))] : []),
-    part("fails", back.fails.map((one) => `  ${one.ifText} - ${one.then}`)),
+    ...(back.outside.length ? [part("outside", back.outside.map((one) => `  ${one.name} - ${one.is}\n    ${one.how}`))] : []),
+    part("fails", back.fails.map((one) => `  ${one.if} - ${one.then}`)),
     part("keeps", [...back.scripts.flatMap(({ label, functions }) => [`  ${label}`, ...functions.map((one) => `    - ${one}`)]), word("back.keeps.note"), ...back.keeps.flatMap(({ promise, keepers }) => [`  ${promise}`, ...keepers.map((one) => `    - ${one.whoName}: ${one.means}`)])]),
-    part("setup", back.setup.length ? back.setup.map((one, i) => `  ${i + 1}. ${one.whoName}: ${one.does}`) : [word("back.setup.none")]),
+    ...(back.setup.length ? [part("setup", back.setup.map((one, i) => `  ${i + 1}. ${one.whoName}: ${one.does}`))] : []),
     part("files", tree(back.entries)),
-    part("commands", back.commands.length ? back.commands.map((one) => `  ${one.run}\n    ${one.says}`) : [word("back.commands.none")]),
+    ...(back.commands.length ? [part("commands", back.commands.map((one) => `  ${one.run}\n    ${one.says}`))] : []),
   ].join("\n\n");
 }
 export function prepare(data, word) {

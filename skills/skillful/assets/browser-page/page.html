@@ -38,9 +38,7 @@
       <li data-each="result"><span data-text="text"></span><small><b data-text="whoName"></b> <span data-md="note"></span></small></li>
     </ul>
     <h2 data-word="back.ways">How it runs, each time</h2>
-    <p class="hint" data-if="anyHeld" data-word="back.ways.note">In a round bubble your agent decides. The blue band under it is a script, a small program that does the same thing every time: what it doesn't allow doesn't get through, whatever the agent decides.</p>
-    <p class="hint" data-if="!anyHeld" data-word="back.ways.none">In a round bubble your agent decides. A blue one is a script, a small program that does the same thing every time.</p>
-    <p class="hint" data-if="anyOther" data-word="back.ways.other">A dashed bubble is not part of the skill.</p>
+    <p class="hint" data-word="back.ways.note">In a round bubble your agent decides. Blue is a script, a small program that does the same thing every time: what it doesn't allow doesn't get through, whatever the agent decides. A dashed bubble is not part of the skill.</p>
     <section class="way" data-each="ways">
       <h3 data-md="when"></h3>
       <ol>
@@ -54,9 +52,9 @@
       </ol>
     </section>
     <h2 data-if="outside" data-word="back.outside">What it needs from outside</h2>
-    <dl class="pairs" data-if="outside"><div data-each="outside"><dt data-text="label"></dt><dd data-md="is"></dd><dd data-md="how"></dd></div></dl>
+    <dl class="pairs" data-if="outside"><div data-each="outside"><dt data-text="name"></dt><dd data-md="is"></dd><dd data-md="how"></dd></div></dl>
     <h2 data-word="back.fails">If something goes wrong</h2>
-    <dl class="pairs"><div data-each="fails"><dt data-md="ifText"></dt><dd data-md="then"></dd></div></dl>
+    <dl class="pairs"><div data-each="fails"><dt data-md="if"></dt><dd data-md="then"></dd></div></dl>
     <h2 data-word="back.keeps">What keeps each promise</h2>
     <dl class="pairs scripts" data-if="scripts"><div data-each="scripts"><dt><span class="script" data-text="label"></span></dt><dd><ul><li data-each="functions" data-md="it"></li></ul></dd></div></dl>
     <p class="hint" data-word="back.keeps.note">Where it says "your agent", the agent has an instruction to follow, and no program checks it.</p>
@@ -66,14 +64,12 @@
         <dd data-each="keepers"><span data-set="class:kind" data-text="whoName"></span> <span data-md="means"></span></dd>
       </div>
     </dl>
-    <h2 data-word="back.setup">Set up once, in this order</h2>
+    <h2 data-if="setup" data-word="back.setup">Set up once, in this order</h2>
     <ol class="setup" data-if="setup"><li data-each="setup"><b data-text="whoName"></b> <span data-md="does"></span></li></ol>
-    <p data-if="!setup" data-word="back.setup.none">There is nothing to set up.</p>
     <h2 data-word="back.files">The files</h2>
     <ul class="tree"><li data-use="branch"></li></ul>
-    <h2 data-word="back.commands">The commands</h2>
+    <h2 data-if="commands" data-word="back.commands">The commands</h2>
     <dl class="commands" data-if="commands"><div data-each="commands"><dt><code data-text="run"></code></dt><dd data-md="says"></dd></div></dl>
-    <p data-if="!commands" data-word="back.commands.none">There are none. Your agent works from the instructions alone.</p>
   </article>
   </div>
 </template>

@@ -43,8 +43,7 @@ export function folder(t) {
 }
 export const fill = (repo, file) => writeFileSync(join(repo, file), read(repo, file).replace(/\{\{[^{}]*\}\}/g, "text").replace(/\[([^\]]+)\]\(https:[^)]+\)/g, "$1"));
 
-// A draft as it is when the person has said yes.
-// backFor: how it is built, with a keeper for each line in front.
+// How it is built, with a keeper for each line in front.
 export const backFor = ({ get, how }, more = {}) => ({
   short: "The agent counts, and rings once.",
   result: [{ text: "Your tea is ready.", by: "agent", note: "the one ring" }, { text: "Green tea", by: "you", note: "what you said" }],
@@ -54,6 +53,7 @@ export const backFor = ({ get, how }, more = {}) => ({
   keeps: [...get, ...how].map((line) => ({ line, by: [{ who: "agent", how: "is told so" }] })),
   setup: [], files: [{ path: "SKILL.md", for: "what every agent reads" }], commands: [], ...more,
 });
+// A draft as it is when the person has said yes.
 export const PARTS = {
   name: "teatime", line: "Tea, on time.", description: "Times tea. Use when the user brews tea. Not for coffee.",
   get: ["**One ring** - it rings once, when the tea is ready.", "**Any tea** - green, black or your own.", "**Quiet nights** - it never rings after ten."],

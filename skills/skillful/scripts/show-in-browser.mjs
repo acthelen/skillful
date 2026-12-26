@@ -16,13 +16,12 @@
 // The page is assets/browser-page/page.html with style.css and page.js, the same for everybody.
 // Without PAGE.html it prints the same as text. Sends nothing anywhere.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, extname, join, relative, resolve } from "node:path";
+import { basename, dirname, extname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { parseArgs } from "node:util";
-import { backInWords, KINDS, PLACES, prepare, ROUNDS, SIDES } from "../assets/browser-page/page.js";
-import { faultsOfBack, noSkill, word } from "./check-the-back.mjs";
+import { backInWords, INSIDE, KINDS, PLACES, prepare, ROUNDS, SIDES, wordsOf } from "../assets/browser-page/page.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 function stop(message) {
@@ -62,20 +61,17 @@ const picture = readme.match(/<img [^>]*src="([^"]+)"/)?.[1];
 const images = picture && TYPES[extname(picture)] && existsSync(join(folder, picture)) ? { [picture]: image(picture) } : {};
 // So that it doesn't take the person long: this many cards at most in a round, and ROUNDS at most.
 const CARDS = 6;
+// The words of the back, its titles among them.
+const LONG = 1000;
 const checkPlaces = (where) => {
   if (!Array.isArray(where) || !where.length || where.some((one) => !PLACES.includes(one))) stop(`draft.json: "where" is a list of one or more of ${PLACES.join(", ")}`);
 };
 const asset = (file) => readFileSync(join(here, "..", "assets", "browser-page", file), "utf8");
+const word = wordsOf([...asset("page.html").matchAll(/data-word="([^"]+)"[^>]*>([^<]*)</g)].map((one) => one.slice(1)));
 
 // Who gave an answer stands beside it, so that an agent's answer is never shown as the person's.
 const checkAnswers = (answered) => {
   if (answered.some((one) => !one.card || ![...Object.keys(SIDES), "instead"].includes(one.side) || !one.answer || !["person", "agent"].includes(one.by))) stop('draft.json: each entry of "answered" says "card", "side", "answer", and "by": "person", or "agent" when they let you decide or you answered it yourself');
-};
-
-// The back of the page: a line in front without what keeps it, or a file nobody uses, stops it.
-const checkBack = (beside, other) => {
-  const faults = faultsOfBack(beside, other);
-  if (faults.length) stop(`draft.json, how the skill is built:\n${faults.map((one) => `- ${one}`).join("\n")}`);
 };
 
 // --- the hypotheticals ------------------------------------------------------
@@ -148,6 +144,57 @@ function cardsOf(beside, parts) {
   if (again >= 0) bad(again, 'where the skill starts is asked once, as the first card of round 1');
   return cards.map((card) => ({ ...card, choices: card.choices.map(({ changes, ...one }) => one) }));
 }
+// The back of the five parts, how the skill is built. Refused is what the page can't be drawn without, and
+// what isn't true of the plan. How it is written is up to the guide.
+function checkBack({ back, get, how }) {
+  const bad = (why) => stop(`draft.json, "back": ${why}. Every slot, and an example: references/planning-how-it-is-built.md`);
+  if (!back) bad("it is missing: how the skill is built");
+  const need = (at, one, ...slots) => { for (const slot of slots) if (typeof one?.[slot] !== "string" || !one[slot].trim()) bad(`${at} needs "${slot}"`); };
+  const list = (at, all, ...slots) => {
+    if (!Array.isArray(all)) bad(`${at} is a list`);
+    all.forEach((one, i) => need(`${at}, entry ${i + 1},`, one, ...slots));
+    return all;
+  };
+  need("it", back, "short");
+  const paths = list('"files"', back.files, "path", "for").map((one) => one.path);
+  const scripts = back.files.filter((one) => one.path.startsWith("scripts/")).map((one) => (Array.isArray(one.does) && one.does.length ? one.path : bad(`${one.path} needs "does", the list of what it does`)));
+  const apps = list('"outside"', back.outside, "name", "is", "how").map((one) => one.name);
+  // Whoever does something is there.
+  const who = (at, one) => { if (!["you", "agent", ...paths, ...apps].includes(one)) bad(`${at} names "${one}". That is neither "you" nor "agent", and stands neither in "files" nor in "outside"`); };
+  for (const one of list('"result"', back.result, "text", "by", "note")) who('"result"', one.by);
+  for (const one of list('"setup"', back.setup, "who", "does")) who('"setup"', one.who);
+  list('"fails"', back.fails, "if", "then");
+  for (const { run } of list('"commands"', back.commands, "run", "says")) if (!scripts.some((path) => run.split(/\s+/).some((part) => basename(part) === basename(path)))) bad(`the command "${run}" runs no script that is in "files"`);
+  // Every line in front has what keeps it.
+  for (const { line, by } of list('"keeps"', back.keeps, "line")) {
+    if (![...get, ...how].includes(line)) bad(`"keeps" has a line that is not in front, letter for letter: ${line}`);
+    for (const one of list(`"by" of "${line}"`, by, "who", "how")) who('"keeps"', one.who);
+  }
+  for (const line of [...get, ...how]) if (!back.keeps.some((one) => one.line === line && one.by.length)) bad(`nothing keeps this line of the front. Say what does, reword the line, or give it a script: ${line}`);
+  for (const { steps } of list('"ways"', back.ways, "when")) {
+    list('"steps"', steps, "who").forEach((step, i) => {
+      const at = `the step "${step.decides ?? step.does}"`;
+      need(at, step, ...(step.who === "itself" ? ["does", "set", "asleep", "off"] : step.decides ? ["decides", "free"] : ["does"]));
+      if (step.decides && step.who !== "agent") bad(`${at}: only the agent decides`);
+      if (step.held && !scripts.includes(step.held.by)) bad(`${at}: "held" names in "by" a script from "files"`);
+      if (step.held) need(at, step.held, "stops");
+      if (step.who !== "itself") {
+        who(at, step.who);
+        // What nobody starts has a name on each kind of computer.
+        if (!i && !["you", "agent"].includes(step.who)) bad(`who or what starts ${step.who}? A way begins with "you", with an "agent" that is open, or with "itself"`);
+      } else {
+        const on = list(`"on" of ${at}`, step.on, "on", "name").map((one) => one.on).join();
+        const systems = [/mac/i, /windows/i, /linux/i].filter((one) => one.test(on)).length;
+        if (!on || (systems && systems < 3)) bad(`${at}: "on" says what starts it on a Mac, on Windows and on Linux, or which service does. Where it isn't possible, say so there`);
+      }
+    });
+    // Otherwise the page would say that only the instructions hold the agent.
+    const first = steps.findIndex((one) => one.decides);
+    if (first >= 0 && !steps.some((one) => one.held) && steps.slice(first).some((one) => one.stops)) bad('a script "stops" something after the agent has decided. Put that into "held" at the decision it limits');
+  }
+  const long = backInWords({ back }, word).split(/\s+/).length;
+  if (long > LONG) stop(`draft.json: the back has ${long} words, and nobody reads more than ${LONG}. Say each thing once, and cut what nobody would miss`);
+}
 // After round 1 the agent may think that something else would do better. The person decides.
 function checkInstead({ kind, why, answer, gain, lose }, round, answered) {
   if (round === 1) stop('draft.json: "instead" comes after the first round, when their answers are there');
@@ -169,8 +216,8 @@ function draft() {
   if (instead) checkInstead(instead, round, answered);
   // Where it goes is asked once, when the first answers have made the scope narrower.
   // Not while it is open whether it stays a skill, and not for something that no longer is one.
-  const other = noSkill(answered);
-  checkBack(beside, other);
+  const other = answered.some((one) => one.side === "instead" && KINDS.some((kind) => like(one.answer).startsWith(like(word(`instead.${kind}.yes`)))));
+  checkBack(beside);
   const askWhere = round > 1 && !where && !instead && !other;
   if (where) checkPlaces(where);
   // Where it goes, and whether it stays a skill, count neither as one of the six nor as a round.
@@ -232,8 +279,14 @@ function finished() {
     ...difference(approved.description ?? headerOf(old("SKILL.md")), description),
     ...(approved.line ? difference(asLines(approved), asLines(saysNow)) : difference(old("README.md"), readme)),
   ];
-  // An old skill that only goes public was never planned here, so it has no back.
-  if (beside.back || approved !== beside) checkBack({ ...saysNow, back: beside.back }, false);
+  // A skill that was never planned here has no back. Of any other the back names the files that are really there.
+  if (beside.back) {
+    checkBack({ ...saysNow, back: beside.back });
+    const told = beside.back.files.map((one) => one.path).filter((one) => INSIDE.test(one));
+    const there = spawnSync("git", ["-C", join(folder, "skills", name), "ls-files", "-co", "--exclude-standard"], { encoding: "utf8" }).stdout.split("\n").filter(Boolean);
+    const wrong = [...told.filter((one) => !there.includes(one)).map((one) => `names ${one}, which is not in the skill`), ...there.filter((one) => !told.includes(one)).map((one) => `doesn't name ${one}, which is in the skill`)];
+    if (wrong.length) stop(`the back of the page ${wrong.join(", and ")}. Correct "back" in .git/skillful/draft.json, or the skill`);
+  }
   const backs = [approved, beside].map((one) => (one.back ? backInWords({ name, back: one.back }, word) : ""));
   changed.push(...difference(...backs).map((one) => ({ ...one, line: `(on the back) ${one.line.trim()}` })));
   show({ view: "review", key: "review", name, description, ...saysNow, back: beside.back, readme, images, where: beside.where }, (full) => [

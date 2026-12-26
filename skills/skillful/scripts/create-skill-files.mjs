@@ -7,7 +7,7 @@
 //        node create-skill-files.mjs NAME --from REPOSITORY --owner GITHUB_NAME [--in FOLDER] [--word TEXT]...
 //
 // --draft  only what comes first: draft.json in a new FOLDER, with the five parts that the
-//          person approves, how it is built (back), and the first cards
+//          person approves, and the first cards
 // --build  the repository FOLDER/NAME (--in, or else the current folder) from the draft they
 //          said yes to, on branch main, with nothing committed yet. The description is already
 //          in SKILL.md, letter for letter. Only if it goes to GitHub does it get a README.md and
@@ -67,17 +67,7 @@ if (values.draft) {
     how: ["**{{An order or an event.}}** {{What happens then}}"],
     cards: [{ side: "start", how: "{{one or any}}", title: "{{How much does your agent set up?}}", scene: "{{Somebody does it again from the beginning, in two or three sentences}}", about: "{{The line of the five parts it asks about, letter for letter}}", choices: [{ say: "{{What that line says now, in two to six words}}", for: "{{What speaks for it, or what it costs}}", changes: "nothing" }], open: "{{What was done, and nobody said whether it belongs to the skill}}" }],
     answered: [],
-    back: {
-      short: "{{How it comes out right every time: who fills in what, and what puts it together}}",
-      result: [{ text: "{{One line of what comes out, as it looks}}", by: "{{you, agent, or a script}}", note: "{{what that is}}" }],
-      ways: [{ when: "{{What starts it}}", steps: [{ who: "agent", decides: "{{The question the agent has to answer?}}", free: "{{what the agent may choose there}}", no: "{{what happens on a no}}", held: { by: "{{the script that holds it}}", stops: "{{what it doesn't let the agent do}}" } }, { who: "{{you, agent, a script, an app or a service}}", does: "{{what happens}}", stops: "{{what a script refuses}}" }] }],
-      outside: [{ name: "{{An app or a service from the steps}}", is: "{{what it really is, by its own name}}", how: "{{how the skill reaches it}}" }],
-      fails: [{ if: "{{What can go wrong}}", then: "{{What happens then, and how they hear of it}}" }],
-      keeps: [{ line: "{{A line of get or how, letter for letter}}", by: [{ who: "{{you, agent, or a script}}", how: "{{by what means}}" }] }],
-      setup: [{ who: "{{you, agent, or a script}}", does: "{{what is done once}}" }],
-      files: [{ path: "SKILL.md", for: "{{what it is for}}" }],
-      commands: [{ run: "{{the command as it is typed}}", says: "{{what it answers}}" }],
-    },
+    back: "{{How it is built: references/planning-how-it-is-built.md has its slots}}",
   }));
   console.log(`made ${draft}\nnext: write draft.json there`);
   process.exit(0);

@@ -37,10 +37,9 @@ What you would tell them in the chat that nobody has tried says "not tried yet" 
 somebody has: "Opens the PDF on a phone (not tried yet)."
 
 **What happens without the person and without an open agent has something that makes it happen.** Name that
-thing in the system, as it is called on each kind of computer: launchd on a Mac, Task Scheduler on Windows,
-systemd on Linux. Or the service that does it on its own computers. "A timer" explains nothing. Then say who
-sets it up, what it starts, and what happens if the computer sleeps or is off at that time. All of that stands
-in the diagram, as a step with `itself`. Look it up: they differ in just that.
+thing in the system: launchd on a Mac, Task Scheduler on Windows, systemd on Linux, or the service that does
+it on its own computers. "A timer" explains nothing. Look up what each does when the computer sleeps or is off.
+
 The names of your own scripts, and what they answer, you decide here, and build them like that.
 
 ## What can keep a line
@@ -69,36 +68,35 @@ A script is worth it when at least one of these holds, and somebody would mind:
 
 A good instruction, best with an example, is the better means when it takes judgment or taste, when a
 script would have to guess, when it is done once with the person beside it, or when they look at the
-result anyway. Many good skills have no script at all. Then `commands` is an empty list, and the page
-says so. One script that does the whole step is better than three that each do a bit of it.
+result anyway. Many good skills have no script at all. Then `commands` is an empty list. One script that does the whole step is better than three that each do a bit of it.
 
 ## The slots
 
-Write as in front: "you" is the person, plain and short, and the agent is never "it". The word "script" is
-explained on the page. All sentences together have at most 650 words: say each thing once, where it fits
-best, and leave out what follows by itself. Any other word that only people who make software know, you explain in the same
-line, or say it plainly: "every evening at six", not "a cron job". The page has all the titles.
+Write as in front: "you" is the person, plain and short, and the agent is never "it". A word that only people
+who make software know you say plainly: "every evening at six", not "a cron job". The page has the titles, and
+explains what a script is. Say each thing once: nobody reads more than 1000 words, titles and all.
 
-**Who** is one of four: `you`, `agent`, a script from `files` with its folder, or the name of an app
-or a service.
+**Who** is one of four: `you`, `agent`, a script from `files` with its folder, or an app or a service from
+`outside`.
 
 | Slot | What belongs in it |
 | --- | --- |
-| `short` | The answer to "how can it come out the same with every agent?", in at most 40 words: what the agent decides, and what the scripts hold it to |
-| `result` | What comes out, as it looks, in two to six lines. `text` is the line with invented contents, `by` is who writes it, `note` what it is, in at most 12 words. If nothing can be seen, what they notice |
-| `ways` | One use from beginning to end, drawn as bubbles. **It is read at one glance**, so only the steps without which nobody would understand it. A second way if something else can start it, above all if it starts by itself. That one ends where it meets the first: "Sends it, as above." `when` says what starts it |
-| `steps` | In each way two to six, each with `who` and `does` (12 words). A script can have `stops`, what it refuses. `uses` lists files read or written there; the page doesn't show it. Two kinds of step are different: |
-| ... the agent judges | `who` is `agent`, and instead of `does` it has `decides`: the question the agent answers for itself (10 words, "Is this worth a page?"). `free`: what the agent may choose there as it sees fit (10 words). `no`: what happens on a no (8 words); leave it out only if the question isn't one of yes or no. On a yes it goes on, so ask "Can everybody read this?", not "Is anything private?". `held`: the script that holds the agent there, `by`, and what it doesn't let the agent do, `stops` (12 words). **Whatever a script refuses of what the agent decided stands here**, not later at the step of the script: how often, what must be there, what length. If no script does, leave `held` out: the page says openly that only the instructions hold there. **Show every decision that changes what they get** |
-| ... it starts by itself | `who` is `itself`. `on`: `on` and `name` for Mac, Windows and Linux, all three, or only the service that does it. Where it isn't possible yet, that is the `name`. `does`: what it starts and when, with a day and an hour as an example: "Every Friday at nine it starts page.sh." If an agent is started then, that agent is a step of its own, with what it decides while nobody watches. `set`: who sets it up, and when. `asleep` and `off`: what happens if the computer sleeps or is off then, also when nobody is told |
-| `outside` | Each app or service from the steps, under the same `name`; not what stands under `itself`. `is`: what it really is, by its own name (26 words). `how`: how the skill reaches it, and who sets that up (20 words). An empty list if there is none |
+| `short` | The answer to "how can it come out the same with every agent?", in two or three sentences: what the agent decides, and what the scripts hold it to |
+| `result` | What comes out, as it looks, line by line. `text` is the line with invented contents, `by` who writes it, `note` what it is. If nothing can be seen, what they notice |
+| `ways` | One use from beginning to end, drawn as bubbles, `when` says what starts it. **It is read at one glance**: at most six `steps`, a few words each. A second way if something else can start it, above all if it starts by itself. That one ends where it meets the first: "Sends it, as above." |
+| `steps` | `who` and `does`. A script can have `stops`, what it refuses. Two kinds of step are different: |
+| ... the agent judges | `who` is `agent`, and instead of `does` it has `decides`, the question it answers for itself: "Is this worth a page?" `free`: what the agent may choose there. `no`: what happens on a no, for a question of yes or no. On a yes it goes on, so ask "Can everybody read this?", not "Is anything private?". `held`: the script that holds the agent there, `by`, and what it doesn't let the agent do, `stops`. **Whatever a script refuses of what the agent decided stands here**, not later at the step of the script. Without `held` the page says that only the instructions hold there. **Show every decision that changes what they get** |
+| ... it starts by itself | `who` is `itself`. `on`: `on` and `name` for Mac, Windows and Linux, or for the one service that does it. Where it isn't possible yet, that is the `name`. `does`: what it starts and when, with a day and an hour as an example. `set`: who sets it up, and when. `asleep` and `off`: what happens if the computer sleeps or is off then, also when nobody is told. If an agent is started, that agent is a step of its own, with what it decides while nobody watches |
+| `outside` | Each app or service: its `name`, what it really `is`, and `how` the skill reaches it and who sets that up |
 | `fails` | One to three things that really can go wrong: `if`, and in `then` what happens and how they hear of it. If nothing notices it, say so |
-| `keeps` | One entry for every point of `get` and `how`: the `line`, letter for letter, and `by`, one or two keepers, each with `who` and `how` (15 words) |
-| `setup` | The first time, in order, with `who` and `does`, and `uses` for files that are read or made. An empty list if there is nothing to set up |
-| `files` | Every file of the skill, seen from its folder: `SKILL.md`, `scripts/...`, `references/...`, `assets/...`. And those it makes on their computer, with their place: `~/.config/NAME/settings`. `for` says what it is for, in at most 14 words. **A script also has `does`**, one to five things it does, each in at most 12 words. No tests, no README |
+| `keeps` | One entry for every point of `get` and `how`: the `line`, letter for letter, and `by`, one or two keepers, each with `who` and `how` |
+| `setup` | The first time, in order, with `who` and `does` |
+| `files` | Every file of the skill, seen from its folder, and those it makes on their computer, with their place: `~/.config/NAME/settings`. `for` says what it is for. **A script also has `does`**, the list of what it does. No tests, no README |
 | `commands` | Each way in which one of its scripts is run, whole and with invented contents, in `run`. `says` is what it answers, also when it refuses |
 
-`check-before-sharing.mjs --draft` names what doesn't fit together: a line in front without a keeper, a
-script that isn't among the files, a file that nobody uses. Repair the plan then, not only the word.
+`outside`, `setup` and `commands` can be empty lists. `show-in-browser.mjs` refuses a back that doesn't fit
+together: a line in front without a keeper, a script that isn't among the files. Repair the plan then, not
+only the word.
 
 ## An example
 
@@ -114,7 +112,7 @@ The back of `type-up`, whose front is in `describing-the-skill.md`. Three of its
     { "text": "Let's begin with the roses ...", "by": "Whisper", "note": "every word the program heard" }],
   "ways": [{ "when": "You ask for your notes", "steps": [
     { "who": "you", "does": "Ask the agent to type up what is new." },
-    { "who": "scripts/type-up.sh", "does": "Finds the new recordings and hands them on.", "uses": ["~/.config/type-up/folder"], "stops": "a recording that was typed up already" },
+    { "who": "scripts/type-up.sh", "does": "Finds the new recordings and hands them on.", "stops": "a recording that was typed up already" },
     { "who": "Whisper", "does": "Writes down every word, on your computer." },
     { "who": "agent", "decides": "Does every name make sense?", "free": "which words look misheard", "no": "The agent marks the word.",
       "held": { "by": "scripts/type-up.sh", "stops": "changing or leaving out any word that was said" } },
@@ -138,7 +136,7 @@ The back of `type-up`, whose front is in `describing-the-skill.md`. Three of its
   "setup": [
     { "who": "agent", "does": "Asks whether it may install Whisper, a free typing program." },
     { "who": "you", "does": "Say yes, and name the folder with your recordings." },
-    { "who": "scripts/type-up.sh", "does": "Saves the folder for every later agent.", "uses": ["~/.config/type-up/folder"] }],
+    { "who": "scripts/type-up.sh", "does": "Saves the folder for every later agent." }],
   "files": [
     { "path": "SKILL.md", "for": "what every agent reads first" },
     { "path": "scripts/type-up.sh", "for": "types up what is new, and saves the notes",
@@ -166,5 +164,5 @@ Take the kind of plan from it, never its parts: yours may need no script, or no 
   what an answer took out of the skill leaves the steps, the files and the commands.
 - **When you build**, the back is the plan: these files, these commands, these answers.
 - **When something turned out otherwise**, correct `back` in `REPO/.git/skillful/draft.json`.
-  `check-before-sharing.mjs REPO` compares it with the files that are really there, and
-  `show-in-browser.mjs` names each line that differs from what they approved.
+  `show-in-browser.mjs` compares it with the files that are really there, and
+  names each line that differs from what they approved.
