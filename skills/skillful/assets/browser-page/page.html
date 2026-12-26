@@ -13,9 +13,12 @@
 <body>
 <main></main>
 
-<!-- The skill itself, in five parts. It stands on the left of every round, and of the last page -->
+<!-- The skill itself, a sheet with two sides. It stands on the left of every round, and of the last page.
+     In front the five parts, on the back how it is built. The button in the corner turns it over -->
 <template id="skill">
-  <article class="skill" data-set="aria-label:skillLabel">
+  <div class="leaf">
+  <button type="button" class="corner" data-if="back" data-turn data-word="turn.back">How it's built</button>
+  <article class="skill" data-side="front" data-set="aria-label:skillLabel">
     <h2 data-if="!other" data-word="part.name">Skill name</h2>
     <h2 data-if="other" data-word="part.name.other">Name</h2>
     <p class="name" data-text="called"></p>
@@ -27,6 +30,56 @@
     <h2 data-word="part.how">How it works</h2>
     <div data-doc="howText"></div>
   </article>
+  <article class="skill back" data-side="back" data-if="back" data-set="aria-label:backLabel" hidden>
+    <h2 data-word="back.short">In short</h2>
+    <p class="line" data-md="short"></p>
+    <h2 data-word="back.result">What comes out, and who writes it</h2>
+    <ul class="result">
+      <li data-each="result"><span data-text="text"></span><small><b data-text="whoName"></b> <span data-md="note"></span></small></li>
+    </ul>
+    <h2 data-word="back.ways">How it runs, each time</h2>
+    <p class="hint" data-word="back.ways.note">In a round bubble your agent decides. Blue is a script, a small program that does the same thing every time: what it doesn't allow doesn't get through, whatever the agent decides. A dashed bubble is not part of the skill.</p>
+    <section class="way" data-each="ways">
+      <h3 data-md="when"></h3>
+      <ol>
+        <li data-each="steps" data-set="class:shape">
+          <small class="yes" data-if="yes" data-word="yes">yes</small>
+          <div class="bubble"><b data-each="names" data-text="it"></b> <span data-md="says"></span></div>
+          <div class="asides" data-if="asides"><p data-each="asides" data-set="class:tone"><b data-text="label"></b> <span data-md="text"></span></p></div>
+          <p class="band" data-if="held"><b data-text="heldBy"></b> <span data-word="held">doesn't allow:</span> <span data-md="held"></span></p>
+          <p class="band none" data-if="loose" data-word="loose">Only the instructions hold the agent here.</p>
+        </li>
+      </ol>
+    </section>
+    <h2 data-if="outside" data-word="back.outside">What it needs from outside</h2>
+    <dl class="pairs" data-if="outside"><div data-each="outside"><dt data-text="name"></dt><dd data-md="is"></dd><dd data-md="how"></dd></div></dl>
+    <h2 data-word="back.fails">If something goes wrong</h2>
+    <dl class="pairs"><div data-each="fails"><dt data-md="if"></dt><dd data-md="then"></dd></div></dl>
+    <h2 data-word="back.keeps">What keeps each promise</h2>
+    <dl class="pairs scripts" data-if="scripts"><div data-each="scripts"><dt><span class="script" data-text="label"></span></dt><dd><ul><li data-each="functions" data-md="it"></li></ul></dd></div></dl>
+    <p class="hint" data-word="back.keeps.note">Where it says "your agent", the agent has an instruction to follow, and no program checks it.</p>
+    <dl class="keeps pairs">
+      <div data-each="keeps">
+        <dt data-md="promise"></dt>
+        <dd data-each="keepers"><span data-set="class:kind" data-text="whoName"></span> <span data-md="means"></span></dd>
+      </div>
+    </dl>
+    <h2 data-if="setup" data-word="back.setup">Set up once, in this order</h2>
+    <ol class="setup" data-if="setup"><li data-each="setup"><b data-text="whoName"></b> <span data-md="does"></span></li></ol>
+    <h2 data-word="back.files">The files</h2>
+    <ul class="tree"><li data-use="branch"></li></ul>
+    <h2 data-if="commands" data-word="back.commands">The commands</h2>
+    <dl class="commands" data-if="commands"><div data-each="commands"><dt><code data-text="run"></code></dt><dd data-md="says"></dd></div></dl>
+  </article>
+  </div>
+</template>
+
+<!-- One folder of the tree of files, with the folders in it -->
+<template id="branch">
+  <li data-each="entries">
+    <code data-text="label"></code> <span data-if="purpose" data-md="purpose"></span>
+    <ul data-if="entries"><li data-use="branch"></li></ul>
+  </li>
 </template>
 
 <!-- 1. A round: the skill as it is now, and beside it the cards, one at a time -->
@@ -132,7 +185,22 @@
   <p data-word="no">Not yet, make changes first</p>
   <!-- read aloud, never seen -->
   <p data-word="label.skill">What your agent builds</p>
+  <p data-word="label.back">How your agent builds it</p>
   <p data-word="label.card">What you decide</p>
+  <p data-word="turn.front">What it does</p>
+  <!-- on the back: who does it -->
+  <p data-word="who.you">You</p>
+  <p data-word="who.agent">Your agent</p>
+  <p data-word="who.decides">Your agent decides:</p>
+  <!-- beside a bubble -->
+  <p data-word="aside.free">free to choose:</p>
+  <p data-word="aside.no">no:</p>
+  <p data-word="aside.stops">stops:</p>
+  <p data-word="aside.set">set up by:</p>
+  <p data-word="aside.asleep">computer asleep:</p>
+  <p data-word="aside.off">computer off:</p>
+  <p data-word="files.skill">in the skill</p>
+  <p data-word="files.computer">on your computer, made while you use it</p>
   <!-- above a card: the side it asks about -->
   <p data-word="side.breadth">What is covered</p>
   <p data-word="side.repeat">What stays the same</p>

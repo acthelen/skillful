@@ -6,14 +6,14 @@ import { existsSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { join } from "node:path";
 import { spawn } from "node:child_process";
-import { ANSWERED, drafted, finished, folder, json, node, PARTS, word } from "./test-helpers.mjs";
+import { ANSWERED, backFor, drafted, finished, folder, json, node, PARTS, word } from "./test-helpers.mjs";
 
 const CHROME = [process.env.CHROME, "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser"].find((one) => one && existsSync(one));
 const skip = !CHROME && "no Chrome here; CHROME=PATH names one";
 
 // A page in Chrome: run() gives back what an expression says there.
-async function browser(t) {
-  const chrome = spawn(CHROME, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${join(folder(t), "chrome")}`, "--no-first-run", "--force-prefers-reduced-motion", "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
+async function browser(t, ...more) {
+  const chrome = spawn(CHROME, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${join(folder(t), "chrome")}`, "--no-first-run", ...(more.length ? more : ["--force-prefers-reduced-motion"]), "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
   t.after(() => new Promise((done) => { chrome.once("exit", done); chrome.kill(); }));
   const port = await new Promise((found, failed) => {
     let out = "";
@@ -39,7 +39,9 @@ async function browser(t) {
     assert.ok(!exceptionDetails, exceptionDetails?.exception?.description);
     return result.value;
   };
-  return { run, open: (url) => loaded(() => ask("Page.navigate", { url })), reload: () => loaded(() => ask("Page.reload")) };
+  // A real key, as somebody presses it.
+  const key = async (name, code, text) => { for (const type of ["keyDown", "keyUp"]) await ask("Input.dispatchKeyEvent", { type, key: name, code: name, windowsVirtualKeyCode: code, ...(type === "keyDown" && text ? { text } : {}) }); };
+  return { run, key, open: (url) => loaded(() => ask("Page.navigate", { url })), reload: () => loaded(() => ask("Page.reload")) };
 }
 
 // Three questions of round 1, or whatever else stands in more.
@@ -69,6 +71,7 @@ async function serve(t, pages, sealed) {
 }
 
 const press = (go) => `document.querySelector('[data-go="${go}"]').click()`;
+const TURN = "document.querySelector('.corner').click()";
 const select = (card, value) => `document.querySelector('[name="c${card}"][value="${value}"]').click()`;
 const write = (name, text) => `{ const field = document.querySelector('[name="${name}"]'); field.value = ${JSON.stringify(text)}; field.dispatchEvent(new Event("input", { bubbles: true })); }`;
 // What the person sees: the question they stand at, what is selected, and what is written.
@@ -178,6 +181,43 @@ test("in Lavish's sealed frame Lavish brings all of it back, and what was sent s
   assert.deepEqual(await page.run(STANDS), FRESH);
 });
 
+test("the corner turns the sheet over and back, by mouse and by key, and the answers stay", { skip }, async (t) => {
+  const page = await browser(t);
+  const url = await serve(t, { one: round(t), yes: round(t, { round: 2, cards: [], answered: ANSWERED, where: ["computer"] }) }, true);
+  const side = () => page.run(`["front", "back"].filter((one) => document.querySelector('[data-side="' + one + '"]').checkVisibility()).join()`);
+  await page.open(`${url}/one`);
+  await page.run(`${LAVISH}; ${BEGUN}`);
+  assert.equal(await side(), "front");
+  // The buttons stay in their row, whatever the back brings with it.
+  assert.ok(await page.run(`(() => {
+    const row = document.querySelector(".card .move").getBoundingClientRect();
+    return [...document.querySelectorAll(".card .move button")].filter((one) => !one.hidden).map((one) => one.getBoundingClientRect()).every((one) => one.top >= row.top && one.bottom <= row.bottom && one.right <= row.right);
+  })()`));
+  await page.run(TURN);
+  assert.equal(await side(), "back");
+  assert.deepEqual(await page.run(STANDS), THERE);
+  // On the back the questions go on as before.
+  await page.run([press("next"), press("send")].join(";"));
+  assert.match((await page.run("sent"))[0], /What about start\? two\./);
+  // The corner is the first thing that the Tab key reaches, and stays under the finger.
+  await page.open(`${url}/yes`);
+  await page.key("Tab", 9);
+  await page.key("Enter", 13, "\r");
+  assert.equal(await side(), "back");
+  const back = await page.run('document.querySelector("main .back").innerText');
+  for (const one of [PARTS.back.short, "Your tea is ready.", "You brew tea", word("who.decides"), "Is the tea ready?", "how strong it is", "It counts on.", word("loose"), "SKILL.md"]) assert.ok(back.includes(one), `${one}\n${back}`);
+  await page.key("Enter", 13, "\r");
+  assert.equal(await side(), "front");
+});
+
+test("where motion is welcome the sheet really turns, and a second press meanwhile does nothing", { skip }, async (t) => {
+  const page = await browser(t, "--mute-audio");
+  await page.open(`${await serve(t, { one: round(t) })}/one`);
+  assert.equal(await page.run(`${TURN}; ${TURN}; document.querySelector(".leaf").getAnimations().length`), 1);
+  await page.run("new Promise((done) => setTimeout(done, 900))");
+  assert.deepEqual(await page.run('[document.querySelector("main .back").checkVisibility(), document.querySelector(".leaf").getAnimations().length]'), [true, 0]);
+});
+
 test("where it goes is not answered by going on", { skip }, async (t) => {
   const page = await browser(t);
   await page.open(`${await serve(t, { one: round(t, { round: 2, cards: [], answered: ANSWERED }) })}/one`);
@@ -248,10 +288,14 @@ test("all three pages show the five parts whole, and each button sends what it s
 test("nothing an agent writes becomes HTML, or changes the page's own words", { skip }, async (t) => {
   const page = await browser(t);
   const evil = '</script><img src="x" onerror="window.hit = 1"><b id="hit">Look</b>';
+  const how = [`**Say it.** ${evil}`, ...PARTS.how.slice(1)];
+  const back = backFor({ ...PARTS, how }, { short: evil, result: [{ text: evil, by: "agent", note: evil }, { text: evil, by: "you", note: evil }], fails: [{ if: evil, then: evil }], files: [{ path: "SKILL.md", for: evil }] });
   const card = { side: "start", how: "one", title: "What about <i>tea</i>?", scene: evil, open: evil, about: PARTS.get[0], sideName: "Mine", choices: ["one", "two"].map((say, k) => ({ say: `<u>${say}</u>`, for: evil, changes: k ? "A line." : "nothing" })) };
-  await page.open(`${await serve(t, { one: round(t, { cards: [card], how: [`**Say it.** ${evil}`, ...PARTS.how.slice(1)], lead: "Mine", words: { intro: "Mine" } }) })}/one`);
+  await page.open(`${await serve(t, { one: round(t, { cards: [card], how, back, lead: "Mine", words: { intro: "Mine" } }) })}/one`);
   await page.run(SETTLE);
   assert.deepEqual(await page.run('[window.hit ?? 0, document.querySelectorAll("main :is(img, i, u, #hit)").length]'), [0, 0]);
   const text = await page.run("document.body.innerText");
+  await page.run(TURN);
+  assert.ok((await page.run('document.querySelector("main .back").innerText')).includes(evil));
   assert.ok(text.includes(evil) && !text.includes("Mine") && text.includes(word("intro")), text);
 });

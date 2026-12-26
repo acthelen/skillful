@@ -219,7 +219,8 @@ async function form() {
       const inside = files.filter((f) => f.startsWith(`${folder}/`)).map((f) => f.slice(folder.length + 1));
       for (const part of inside) if (part !== "SKILL.md" && !/^(references|scripts|assets)\//.test(part)) fail(`${folder}/${part}: beside SKILL.md there are only references/, scripts/ and assets/`);
       for (const from of inside.filter((f) => f.endsWith(".md") && !f.startsWith("assets/"))) {
-        for (const [, named] of text.get(`${folder}/${from}`).matchAll(/(?<![\w/.-])((?:references|scripts|assets)\/[\w./-]*\w)/g)) {
+        // Not in an example of data: that one names the files of an invented skill.
+        for (const [, named] of text.get(`${folder}/${from}`).replace(/^```json\n[^]*?^```$/gm, "").matchAll(/(?<![\w/.-])((?:references|scripts|assets)\/[\w./-]*\w)/g)) {
           if (!existsSync(join(root, folder, named))) fail(`${folder}/${from} names ${named}, which is not there`);
         }
       }

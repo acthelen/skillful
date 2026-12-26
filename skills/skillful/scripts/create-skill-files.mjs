@@ -67,6 +67,7 @@ if (values.draft) {
     how: ["**{{An order or an event.}}** {{What happens then}}"],
     cards: [{ side: "start", how: "{{one or any}}", title: "{{How much does your agent set up?}}", scene: "{{Somebody does it again from the beginning, in two or three sentences}}", about: "{{The line of the five parts it asks about, letter for letter}}", choices: [{ say: "{{What that line says now, in two to six words}}", for: "{{What speaks for it, or what it costs}}", changes: "nothing" }], open: "{{What was done, and nobody said whether it belongs to the skill}}" }],
     answered: [],
+    back: "{{How it is built: references/planning-how-it-is-built.md has its slots}}",
   }));
   console.log(`made ${draft}\nnext: write draft.json there`);
   process.exit(0);

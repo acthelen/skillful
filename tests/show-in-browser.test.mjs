@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { join } from "node:path";
-import { ANSWERED, change, commit, drafted, finished, git, json, node, PARTS, read, word } from "./test-helpers.mjs";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { ANSWERED, backFor, change, commit, drafted, finished, git, json, node, PARTS, read, word } from "./test-helpers.mjs";
 import { KINDS, SIDES } from "../skills/skillful/assets/browser-page/page.js";
 
 const show = (...args) => node("show-in-browser.mjs", ...args);
@@ -104,7 +105,7 @@ test("whether it stays a skill is one card before all others, resting on their o
 test("the line says one thing, a step has two short sentences at most, and a point of what they get has one", (t) => {
   const { draft } = withCards(t);
   const says = (more) => {
-    json(draft, "draft.json", { ...PARTS, ...more });
+    json(draft, "draft.json", { ...PARTS, back: backFor({ ...PARTS, ...more }), ...more });
     return show(draft);
   };
   // What it can all be used for is a second thought, in the line and where the description begins.
@@ -143,6 +144,75 @@ test("nothing is answered in the person's name without saying who it was", (t) =
   const draft = drafted(t);
   json(draft, "draft.json", { answered: [{ side: "again", card: "What about an empty kettle?", answer: "It stops." }] });
   assert.match(show(draft).out, /"by": "person", or "agent" when they let you decide/);
+});
+
+// A script that is used from end to end: in the diagram, as a keeper, and with its command.
+const SCRIPT = "scripts/ring.sh";
+const withScript = () => {
+  const back = backFor(PARTS, { files: [{ path: "SKILL.md", for: "what every agent reads" }, { path: SCRIPT, for: "rings once", does: ["waits", "rings the bell"] }], commands: [{ run: "ring.sh --after 3", says: "that it has rung" }] });
+  back.ways[0].steps[2] = { who: SCRIPT, does: "Rings once.", stops: "a second ring" };
+  back.ways[0].steps[1].held = { by: SCRIPT, stops: "ringing before three minutes" };
+  back.ways.push({ when: "Every day at four", steps: [
+    { who: "itself", on: [{ on: "Mac", name: "launchd" }, { on: "Windows", name: "Task Scheduler" }, { on: "Linux", name: "systemd" }], does: "Starts ring.sh at four.", set: "your agent, once", asleep: "It rings on waking.", off: "It doesn't ring." },
+    { who: SCRIPT, does: "Rings, as above." }, { who: "The bell", does: "Is heard." }] });
+  back.outside = [{ name: "The bell", is: "The bell in your kitchen.", how: "The script rings it." }];
+  back.keeps[0].by = [{ who: SCRIPT, how: "rings once and stops" }];
+  return back;
+};
+
+test("a back that isn't true of the plan, or that the page can't be drawn from, is refused", (t) => {
+  const draft = drafted(t);
+  const says = (spoil) => {
+    const back = withScript();
+    spoil(back);
+    json(draft, "draft.json", { ...PARTS, back });
+    return show(draft);
+  };
+  for (const [spoil, why] of [
+    [(b) => { b.keeps.pop(); }, /Pour/],
+    [(b) => { b.keeps[1].line = "**Any tea** - only green."; }, /only green/],
+    [(b) => { b.keeps[0].by[0].who = "scripts/bell.sh"; }, /scripts\/bell\.sh/],
+    [(b) => { b.outside = []; }, /The bell/],
+    [(b) => { b.commands[0].run = "bell.sh"; }, /bell\.sh/],
+    [(b) => { b.ways[0].steps[1].held.by = "The bell"; }, /Is the tea ready.*held/],
+    [(b) => { delete b.ways[0].steps[1].held; }, /held/],
+    // What starts by itself has its real name.
+    [(b) => { b.ways[1].steps.shift(); }, /scripts\/ring\.sh/],
+    [(b) => { b.ways[1].steps[0].on.splice(1, 1); }, /Windows/],
+    [(b) => { delete b.ways[1].steps[0].asleep; }, /asleep/],
+    [(b) => { delete b.fails; }, /fails/],
+    // An empty part, a script that only a sentence names, and an agent that seems to be held where nothing holds it.
+    [(b) => { b.ways = []; }, /ways/],
+    [(b) => { b.ways[0].steps = []; }, /steps/],
+    [(b) => { b.setup = [{ who: "agent", does: "Runs copy.sh once." }]; }, /copy\.sh/],
+    [(b) => { b.ways[0].steps[0].stops = "a second tea"; }, /Say which tea.*stops/],
+    [(b) => { b.ways[0].steps[0].on = [{ on: "Mac", name: "launchd" }]; }, /Say which tea.*itself/],
+  ]) {
+    const { code, out } = says(spoil);
+    assert.equal(code, 1, out);
+    assert.match(out, why);
+  }
+  // What an app stops says nothing about the agent.
+  assert.equal(says((b) => { delete b.ways[0].steps[1].held; b.ways[0].steps[2] = { who: "The bell", does: "Rings.", stops: "a second ring" }; }).code, 0);
+  has(says(() => {}).out, word("back.short"), "Your tea is ready.", "You brew tea", `${word("who.decides")} Is the tea ready?`, `${word("aside.free")} how strong it is`, `${word("aside.no")} It counts on.`, `ring.sh ${word("held")} ringing before`, "ring.sh: Rings once.", "launchd (Mac), Task Scheduler (Windows), systemd (Linux): Starts ring.sh", `${word("aside.off")} It doesn't ring.`, "The bell - The bell in your kitchen.", "The computer sleeps", "rings the bell", "One ring", "ring.sh: rings once and stops", "scripts/", "ring.sh --after 3");
+});
+
+test("after the build the back is compared with the files that are there, and what differs from the yes is named", (t) => {
+  const repo = finished(t);
+  const page = join(repo, "..", "review.html");
+  const told = (back) => json(repo, ".git/skillful/draft.json", { back });
+  const ring = join(repo, "skills/teatime", SCRIPT);
+  told(withScript());
+  assert.match(show(repo, page).out, /names scripts\/ring\.sh, which is not in the skill/);
+  mkdirSync(dirname(ring));
+  writeFileSync(ring, "echo ring\n");
+  change(repo, "skills/teatime/SKILL.md", "## Steps\n", `## Steps\n\nRun \`${SCRIPT}\`.\n`);
+  commit(repo);
+  const { code, out } = show(repo, page);
+  assert.equal(code, 0, out);
+  assert.match(out, /it now says : \(on the back\) .*ring\.sh: rings once and stops/);
+  told(PARTS.back);
+  assert.match(show(repo, page).out, /doesn't name scripts\/ring\.sh, which is in the skill/);
 });
 
 test("the finished skill is shown only after the check, as its files say it, and what differs from the yes is named", (t) => {

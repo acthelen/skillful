@@ -28,6 +28,7 @@ const CORE = [
   "skills/skillful/references/installing-and-publishing.md",
   "skills/skillful/references/is-it-still-a-skill.md",
   "skills/skillful/references/making-a-private-skill-public.md",
+  "skills/skillful/references/planning-how-it-is-built.md",
   "skills/skillful/references/writing-checks.md",
   "skills/skillful/references/writing-the-readme.md",
   "skills/skillful/references/writing-the-skill.md",
