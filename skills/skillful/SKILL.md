@@ -88,6 +88,10 @@ node "$HERE/scripts/create-skill-files.mjs" NAME --draft DRAFT
 DRAFT is a new folder outside any repository. Write the five parts into its `draft.json`, as if the
 skill were finished, for somebody who doesn't write software: `references/describing-the-skill.md`,
 which also has a fresh agent read them.
+
+**Work out how it is built at the same time**, in the slot `back`. It stands on the back of the five parts:
+`references/planning-how-it-is-built.md`.
+
 Then run `node "$HERE/scripts/check-before-sharing.mjs" --draft DRAFT`. If an agent might do it well
 when asked plainly, test that now: "Nothing" in `references/is-it-still-a-skill.md`.
 
