@@ -17,9 +17,11 @@ The tests try three things: the pages as people use them, what the scripts do, a
 is missing. None checks wording, comments, or how a file is written. What each file in `tests/` proves:
 
 - `page.test.mjs`: in a real Chrome, what somebody selects and types is sent right, is there again after
-  a reload, and is gone once sent. Nothing an agent writes becomes HTML. Without Chrome it is skipped.
+  a reload, and is gone once sent. The sheet turns over and back, and no answer is lost. Nothing an
+  agent writes becomes HTML. Without Chrome it is skipped.
 - `show-in-browser.test.mjs`: the start is asked first, there are at most three rounds of six, and no
-  answer is put in the person's name that isn't theirs.
+  answer is put in the person's name that isn't theirs. No line in front is without what keeps it on the
+  back, and the back names the files that are really there.
 - `create-skill-files.test.mjs`: a new skill gets the right files and nobody's address, nothing is
   overwritten, and private details can't be pushed.
 - `check-before-sharing.test.mjs`: the check finds private details, in the files and in every old

@@ -22,6 +22,10 @@ file can be dead in it.
 - Somebody who has never seen a repository understands every line of the five parts. A fresh agent that reads
   only the line says the one thing the skill does.
 - The description is three short sentences. What the skill does has the same exact word in all five parts.
+- The button in the corner turns the five parts over. Somebody who doesn't write software can say from the back
+  why two agents would make the same deck, what each script does, and what only an instruction keeps.
+- At each decision the back shows what the agent may choose, and what a script doesn't let the agent do. Whatever
+  starts with nobody there stands in the diagram by its real name, such as Task Scheduler.
 - After the answers of round 1 all of them are worked into the five parts, not only into the line that
   a question quotes. The reply says in one line for each answer what became of it.
 - If anything is still open after round 1, round 2 asks nothing that was asked before and nothing
