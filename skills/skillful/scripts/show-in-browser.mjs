@@ -61,8 +61,6 @@ const picture = readme.match(/<img [^>]*src="([^"]+)"/)?.[1];
 const images = picture && TYPES[extname(picture)] && existsSync(join(folder, picture)) ? { [picture]: image(picture) } : {};
 // So that it doesn't take the person long: this many cards at most in a round, and ROUNDS at most.
 const CARDS = 6;
-// The words of the back, its titles among them.
-const LONG = 1000;
 const checkPlaces = (where) => {
   if (!Array.isArray(where) || !where.length || where.some((one) => !PLACES.includes(one))) stop(`draft.json: "where" is a list of one or more of ${PLACES.join(", ")}`);
 };
@@ -192,8 +190,6 @@ function checkBack({ back, get, how }) {
     const first = steps.findIndex((one) => one.decides);
     if (first >= 0 && !steps.some((one) => one.held) && steps.slice(first).some((one) => one.stops)) bad('a script "stops" something after the agent has decided. Put that into "held" at the decision it limits');
   }
-  const long = backInWords({ back }, word).split(/\s+/).length;
-  if (long > LONG) stop(`draft.json: the back has ${long} words, and nobody reads more than ${LONG}. Say each thing once, and cut what nobody would miss`);
 }
 // After round 1 the agent may think that something else would do better. The person decides.
 function checkInstead({ kind, why, answer, gain, lose }, round, answered) {

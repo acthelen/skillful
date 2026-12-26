@@ -74,7 +74,7 @@ result anyway. Many good skills have no script at all. Then `commands` is an emp
 
 Write as in front: "you" is the person, plain and short, and the agent is never "it". A word that only people
 who make software know you say plainly: "every evening at six", not "a cron job". The page has the titles, and
-explains what a script is. Say each thing once: nobody reads more than 1000 words, titles and all.
+explains what a script is. Say each thing once: nobody reads a long back.
 
 **Who** is one of four: `you`, `agent`, a script from `files` with its folder, or an app or a service from
 `outside`.

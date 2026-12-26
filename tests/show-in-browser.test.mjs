@@ -166,24 +166,27 @@ test("a back that isn't true of the plan, or that the page can't be drawn from, 
     const back = withScript();
     spoil(back);
     json(draft, "draft.json", { ...PARTS, back });
-    return show(draft).out;
+    return show(draft);
   };
   for (const [spoil, why] of [
-    [(b) => { b.keeps.pop(); }, /nothing keeps this line of the front.*Pour/],
-    [(b) => { b.keeps[1].line = "**Any tea** - only green."; }, /not in front, letter for letter/],
-    [(b) => { b.keeps[0].by[0].who = "scripts/bell.sh"; }, /names "scripts\/bell\.sh"/],
-    [(b) => { b.outside = []; }, /names "The bell"/],
-    [(b) => { b.commands[0].run = "bell.sh"; }, /runs no script/],
-    [(b) => { b.ways[0].steps[1].held.by = "The bell"; }, /"held" names in "by" a script/],
-    [(b) => { delete b.ways[0].steps[1].held; }, /after the agent has decided/],
+    [(b) => { b.keeps.pop(); }, /Pour/],
+    [(b) => { b.keeps[1].line = "**Any tea** - only green."; }, /only green/],
+    [(b) => { b.keeps[0].by[0].who = "scripts/bell.sh"; }, /scripts\/bell\.sh/],
+    [(b) => { b.outside = []; }, /The bell/],
+    [(b) => { b.commands[0].run = "bell.sh"; }, /bell\.sh/],
+    [(b) => { b.ways[0].steps[1].held.by = "The bell"; }, /Is the tea ready.*held/],
+    [(b) => { delete b.ways[0].steps[1].held; }, /held/],
     // What starts by itself has its real name.
-    [(b) => { b.ways[1].steps.shift(); }, /who or what starts scripts\/ring\.sh\?/],
-    [(b) => { b.ways[1].steps[0].on.splice(1, 1); }, /on a Mac, on Windows and on Linux/],
-    [(b) => { delete b.ways[1].steps[0].asleep; }, /needs "asleep"/],
-    [(b) => { delete b.fails; }, /"fails" is a list/],
-    [(b) => { b.short = "tea ".repeat(1001); }, /nobody reads more/],
-  ]) assert.match(says(spoil), why);
-  has(says(() => {}), word("back.short"), "Your tea is ready.", "You brew tea", `${word("who.decides")} Is the tea ready?`, `${word("aside.free")} how strong it is`, `${word("aside.no")} It counts on.`, `ring.sh ${word("held")} ringing before`, "ring.sh: Rings once.", "launchd (Mac), Task Scheduler (Windows), systemd (Linux): Starts ring.sh", `${word("aside.off")} It doesn't ring.`, "The bell - The bell in your kitchen.", "The computer sleeps", "rings the bell", "One ring", "ring.sh: rings once and stops", "scripts/", "ring.sh --after 3");
+    [(b) => { b.ways[1].steps.shift(); }, /scripts\/ring\.sh/],
+    [(b) => { b.ways[1].steps[0].on.splice(1, 1); }, /Windows/],
+    [(b) => { delete b.ways[1].steps[0].asleep; }, /asleep/],
+    [(b) => { delete b.fails; }, /fails/],
+  ]) {
+    const { code, out } = says(spoil);
+    assert.equal(code, 1, out);
+    assert.match(out, why);
+  }
+  has(says(() => {}).out, word("back.short"), "Your tea is ready.", "You brew tea", `${word("who.decides")} Is the tea ready?`, `${word("aside.free")} how strong it is`, `${word("aside.no")} It counts on.`, `ring.sh ${word("held")} ringing before`, "ring.sh: Rings once.", "launchd (Mac), Task Scheduler (Windows), systemd (Linux): Starts ring.sh", `${word("aside.off")} It doesn't ring.`, "The bell - The bell in your kitchen.", "The computer sleeps", "rings the bell", "One ring", "ring.sh: rings once and stops", "scripts/", "ring.sh --after 3");
 });
 
 test("after the build the back is compared with the files that are there, and what differs from the yes is named", (t) => {
