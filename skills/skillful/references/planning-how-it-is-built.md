@@ -96,7 +96,8 @@ explains what a script is. Say each thing once: nobody reads a long back.
 
 `outside`, `setup` and `commands` can be empty lists. `show-in-browser.mjs` refuses a back that doesn't fit
 together: a line in front without a keeper, a script that isn't among the files. Repair the plan then, not
-only the word.
+only the word. Everything else here, such as how many steps, how long, and which decisions belong in it, no
+program checks. That is up to you.
 
 ## An example
 

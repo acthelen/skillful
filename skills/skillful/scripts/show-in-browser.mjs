@@ -149,7 +149,7 @@ function checkBack({ back, get, how }) {
   if (!back) bad("it is missing: how the skill is built");
   const need = (at, one, ...slots) => { for (const slot of slots) if (typeof one?.[slot] !== "string" || !one[slot].trim()) bad(`${at} needs "${slot}"`); };
   const list = (at, all, ...slots) => {
-    if (!Array.isArray(all)) bad(`${at} is a list`);
+    if (!Array.isArray(all) || !(all.length || ['"outside"', '"setup"', '"commands"'].includes(at))) bad(`${at} is a list, with at least one entry`);
     all.forEach((one, i) => need(`${at}, entry ${i + 1},`, one, ...slots));
     return all;
   };
@@ -176,6 +176,8 @@ function checkBack({ back, get, how }) {
       if (step.decides && step.who !== "agent") bad(`${at}: only the agent decides`);
       if (step.held && !scripts.includes(step.held.by)) bad(`${at}: "held" names in "by" a script from "files"`);
       if (step.held) need(at, step.held, "stops");
+      if (step.stops && ["you", "agent"].includes(step.who)) bad(`${at} has "stops", and only a script or an app stops something. What the agent weighs is a step with "decides"`);
+      if (step.on && step.who !== "itself") bad(`${at} has "on", and "who" is not "itself"`);
       if (step.who !== "itself") {
         who(at, step.who);
         // What nobody starts has a name on each kind of computer.
@@ -188,8 +190,10 @@ function checkBack({ back, get, how }) {
     });
     // Otherwise the page would say that only the instructions hold the agent.
     const first = steps.findIndex((one) => one.decides);
-    if (first >= 0 && !steps.some((one) => one.held) && steps.slice(first).some((one) => one.stops)) bad('a script "stops" something after the agent has decided. Put that into "held" at the decision it limits');
+    if (first >= 0 && !steps.some((one) => one.held) && steps.slice(first).some((one) => one.stops && scripts.includes(one.who))) bad('a script "stops" something after the agent has decided. Put that into "held" at the decision it limits');
   }
+  // A script that only a sentence names is there, too.
+  for (const one of JSON.stringify(back).match(/[\w-]+\.(?:sh|mjs|cjs|py|rb|pl)\b/g) ?? []) if (!paths.some((path) => basename(path) === one)) bad(`a sentence or a command names ${one}, which is not in "files"`);
 }
 // After round 1 the agent may think that something else would do better. The person decides.
 function checkInstead({ kind, why, answer, gain, lose }, round, answered) {

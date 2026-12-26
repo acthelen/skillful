@@ -181,11 +181,19 @@ test("a back that isn't true of the plan, or that the page can't be drawn from, 
     [(b) => { b.ways[1].steps[0].on.splice(1, 1); }, /Windows/],
     [(b) => { delete b.ways[1].steps[0].asleep; }, /asleep/],
     [(b) => { delete b.fails; }, /fails/],
+    // An empty part, a script that only a sentence names, and an agent that seems to be held where nothing holds it.
+    [(b) => { b.ways = []; }, /ways/],
+    [(b) => { b.ways[0].steps = []; }, /steps/],
+    [(b) => { b.setup = [{ who: "agent", does: "Runs copy.sh once." }]; }, /copy\.sh/],
+    [(b) => { b.ways[0].steps[0].stops = "a second tea"; }, /Say which tea.*stops/],
+    [(b) => { b.ways[0].steps[0].on = [{ on: "Mac", name: "launchd" }]; }, /Say which tea.*itself/],
   ]) {
     const { code, out } = says(spoil);
     assert.equal(code, 1, out);
     assert.match(out, why);
   }
+  // What an app stops says nothing about the agent.
+  assert.equal(says((b) => { delete b.ways[0].steps[1].held; b.ways[0].steps[2] = { who: "The bell", does: "Rings.", stops: "a second ring" }; }).code, 0);
   has(says(() => {}).out, word("back.short"), "Your tea is ready.", "You brew tea", `${word("who.decides")} Is the tea ready?`, `${word("aside.free")} how strong it is`, `${word("aside.no")} It counts on.`, `ring.sh ${word("held")} ringing before`, "ring.sh: Rings once.", "launchd (Mac), Task Scheduler (Windows), systemd (Linux): Starts ring.sh", `${word("aside.off")} It doesn't ring.`, "The bell - The bell in your kitchen.", "The computer sleeps", "rings the bell", "One ring", "ring.sh: rings once and stops", "scripts/", "ring.sh --after 3");
 });
 
