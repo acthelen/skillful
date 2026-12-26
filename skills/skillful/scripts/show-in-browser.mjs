@@ -5,7 +5,8 @@
 //
 // FOLDER is a draft from create-skill-files.mjs: shows one round of its draft.json: the
 //   skill in five parts (name, line, description, get, how) and beside it the cards, one at a
-//   time, or, when no card is left, the final review, which asks whether to build.
+//   time, or, when no card is left, the final review, which asks whether to build. On the back of
+//   the five parts stands how the skill is built (back).
 // FOLDER is a finished repository: shows the same five parts as its files now say them, with GitHub
 //   also the README and its picture, and asks whether to install it. It runs
 //   check-before-sharing.mjs first and stops when that fails. What the person can't see on the
@@ -20,7 +21,8 @@ import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { parseArgs } from "node:util";
-import { KINDS, PLACES, prepare, ROUNDS, SIDES, wordsOf } from "../assets/browser-page/page.js";
+import { backInWords, KINDS, PLACES, prepare, ROUNDS, SIDES } from "../assets/browser-page/page.js";
+import { faultsOfBack, noSkill, word } from "./check-the-back.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 function stop(message) {
@@ -64,11 +66,16 @@ const checkPlaces = (where) => {
   if (!Array.isArray(where) || !where.length || where.some((one) => !PLACES.includes(one))) stop(`draft.json: "where" is a list of one or more of ${PLACES.join(", ")}`);
 };
 const asset = (file) => readFileSync(join(here, "..", "assets", "browser-page", file), "utf8");
-const word = wordsOf([...asset("page.html").matchAll(/data-word="([^"]+)"[^>]*>([^<]*)</g)].map((one) => one.slice(1)));
 
 // Who gave an answer stands beside it, so that an agent's answer is never shown as the person's.
 const checkAnswers = (answered) => {
   if (answered.some((one) => !one.card || ![...Object.keys(SIDES), "instead"].includes(one.side) || !one.answer || !["person", "agent"].includes(one.by))) stop('draft.json: each entry of "answered" says "card", "side", "answer", and "by": "person", or "agent" when they let you decide or you answered it yourself');
+};
+
+// The back of the page: a line in front without what keeps it, or a file nobody uses, stops it.
+const checkBack = (beside, other) => {
+  const faults = faultsOfBack(beside, other);
+  if (faults.length) stop(`draft.json, how the skill is built:\n${faults.map((one) => `- ${one}`).join("\n")}`);
 };
 
 // --- the hypotheticals ------------------------------------------------------
@@ -162,13 +169,14 @@ function draft() {
   if (instead) checkInstead(instead, round, answered);
   // Where it goes is asked once, when the first answers have made the scope narrower.
   // Not while it is open whether it stays a skill, and not for something that no longer is one.
-  const other = answered.some((one) => one.side === "instead" && KINDS.some((kind) => like(one.answer).startsWith(like(word(`instead.${kind}.yes`)))));
+  const other = noSkill(answered);
+  checkBack(beside, other);
   const askWhere = round > 1 && !where && !instead && !other;
   if (where) checkPlaces(where);
   // Where it goes, and whether it stays a skill, count neither as one of the six nor as a round.
   if (cards.length > CARDS) stop(`draft.json has ${cards.length} cards in this round; ${CARDS} are the most. Keep those that change most of the five parts, and settle the rest yourself`);
   if (cards.length && round > ROUNDS) stop(`draft.json: ${ROUNDS} rounds of cards are the most. Decide what is still open, write it into the five parts, and tell them in the chat before you ask for the yes`);
-  const common = { name, other, line, description, get, how, round, key: `round-${round}-${createHash("sha256").update(JSON.stringify([cards, instead, askWhere, ...(cards.length || instead || askWhere ? [] : [line, description, get, how])])).digest("hex").slice(0, 8)}` };
+  const common = { name, other, line, description, get, how, back: beside.back, round, key: `round-${round}-${createHash("sha256").update(JSON.stringify([cards, instead, askWhere, ...(cards.length || instead || askWhere ? [] : [line, description, get, how, beside.back])])).digest("hex").slice(0, 8)}` };
   if (cards.length || instead || askWhere) {
     show({ ...common, view: "cards", cards, instead, askWhere }, (full) => [
       word("intro"),
@@ -224,7 +232,11 @@ function finished() {
     ...difference(approved.description ?? headerOf(old("SKILL.md")), description),
     ...(approved.line ? difference(asLines(approved), asLines(saysNow)) : difference(old("README.md"), readme)),
   ];
-  show({ view: "review", key: "review", name, description, ...saysNow, readme, images, where: beside.where }, (full) => [
+  // An old skill that only goes public was never planned here, so it has no back.
+  if (beside.back || approved !== beside) checkBack({ ...saysNow, back: beside.back }, false);
+  const backs = [approved, beside].map((one) => (one.back ? backInWords({ name, back: one.back }, word) : ""));
+  changed.push(...difference(...backs).map((one) => ({ ...one, line: `(on the back) ${one.line.trim()}` })));
+  show({ view: "review", key: "review", name, description, ...saysNow, back: beside.back, readme, images, where: beside.where }, (full) => [
     ...(full.online ? [`${word("readme")}:\n${readme}`] : []),
     `${word("install.title")} ${full.yesLabel}?`,
   ]);
@@ -237,7 +249,7 @@ function finished() {
 function show(data, inWords) {
   if (!target) {
     const full = prepare(data, word);
-    console.log([word("program"), `${word(data.other ? "part.name.other" : "part.name")}: ${full.called}`, full.line, `${word("part.description")}: ${full.description}`, `${word("part.get")}:\n${full.getText}`, `${word("part.how")}:\n${full.howText}`, ...inWords(full)].join("\n\n"));
+    console.log([word("program"), `${word(data.other ? "part.name.other" : "part.name")}: ${full.called}`, full.line, `${word("part.description")}: ${full.description}`, `${word("part.get")}:\n${full.getText}`, `${word("part.how")}:\n${full.howText}`, backInWords(data, word), ...inWords(full)].filter(Boolean).join("\n\n"));
     return;
   }
   const slots = [

@@ -26,6 +26,84 @@ export const PLACES = ["computer", "github", "public"];
 export const KINDS = ["rule", "automation", "script", "prompt", "part", "nothing"];
 // The points of a part as a list. From a finished skill they come as they stand there.
 const listed = (points, mark) => (Array.isArray(points) ? points.map((one, i) => `${mark(i)} ${one}`).join("\n") : points ?? "");
+// --- the back of the sheet: how the skill is built, from the slot "back" of draft.json ---
+// Files of the skill itself. Every other one is made on the person's computer while it is used.
+export const INSIDE = /^(?:SKILL\.md$|(?:scripts|references|assets)\/)/;
+export const baseName = (path) => path.split("/").at(-1);
+export const headOf = (line) => (line.match(/^\*\*(.+?)\*\*/)?.[1] ?? line).replace(/[.:]$/, "");
+// Paths as folders in folders. A folder with nothing in it but one folder stands in one line with it.
+function branches(files) {
+  const root = new Map();
+  for (const { path, for: purpose } of files) {
+    const parts = path.split("/");
+    let at = root;
+    for (const part of parts.slice(0, -1)) at = at.get(part)?.inside ?? at.set(part, { inside: new Map() }).get(part).inside;
+    at.set(parts.at(-1), { purpose });
+  }
+  const listing = (at) => [...at].map(([label, { inside, purpose = "" }]) => {
+    if (!inside) return { label, purpose, entries: [] };
+    const entries = listing(inside);
+    const only = entries.length === 1 && entries[0].entries.length ? entries[0] : null;
+    return only ? { ...only, label: `${label}/${only.label}` } : { label: `${label}/`, purpose, entries };
+  });
+  return listing(root);
+}
+const labelOf = (one) => (/[\\/]/.test(one) ? baseName(one) : one.replace(/^(?:your|the) /, (first) => first[0].toUpperCase() + first.slice(1)));
+function backOf({ back, name, other }, word) {
+  if (!back) return {};
+  const { files } = back;
+  // What starts by itself has a name on each kind of computer.
+  const clocks = back.ways.flatMap(({ steps }) => steps.flatMap((one) => one.on ?? []));
+  const who = (one) => {
+    if (one === "itself") return { kind: "other", whoName: [...new Set(clocks.map((clock) => clock.name))].join(" / ") };
+    const kind = ["you", "agent"].includes(one) ? one : files.some(({ path }) => path === one) && /^scripts\//.test(one) ? "script" : "other";
+    return { kind, whoName: ["you", "agent"].includes(one) ? word(`who.${one}`) : labelOf(one) };
+  };
+  const [mine, theirs] = [files.filter(({ path }) => INSIDE.test(path)), files.filter(({ path }) => !INSIDE.test(path))];
+  return {
+    backLabel: word("label.back"), short: back.short,
+    result: back.result.map((one) => ({ ...one, ...who(one.by) })),
+    ways: back.ways.map(({ when, steps }) => ({ when, steps: steps.map((one, i) => ({
+      names: one.on ? one.on.map((clock) => `${clock.name} (${clock.on})`) : [one.decides ? word("who.decides") : who(one.who).whoName],
+      says: one.decides ?? one.does, shape: `${who(one.who).kind}${one.decides ? " decides" : ""}`, yes: Boolean(steps[i - 1]?.no),
+      asides: ["free", "no", "stops", "set", "asleep", "off"].filter((tone) => one[tone]).map((tone) => ({ tone, label: word(`aside.${tone}`), text: one[tone] })),
+      held: one.held?.stops ?? "", heldBy: one.held ? labelOf(one.held.by) : "", loose: Boolean(one.decides && !one.held),
+    })) })),
+    anyHeld: back.ways.some(({ steps }) => steps.some((one) => one.held)),
+    anyOther: back.ways.some(({ steps }) => steps.some((one) => who(one.who).kind === "other")),
+    outside: back.outside.map((one) => ({ ...one, label: labelOf(one.name) })),
+    scripts: files.filter((one) => /^scripts\//.test(one.path)).map((one) => ({ label: baseName(one.path), functions: one.does })),
+    fails: back.fails.map((one) => ({ ifText: one.if, then: one.then })),
+    keeps: back.keeps.map(({ line, by }) => ({ promise: headOf(line), keepers: by.map((one) => ({ ...who(one.who), means: one.how })) })),
+    setup: back.setup.map((one) => ({ ...one, ...who(one.who) })),
+    commands: back.commands,
+    entries: [
+      ...(mine.length ? [{ label: `${name}/`, purpose: other ? "" : word("files.skill"), entries: branches(mine) }] : []),
+      ...branches(theirs).map((one) => ({ ...one, purpose: one.purpose || word("files.computer") })),
+    ],
+  };
+}
+// The same as text, one thing in a line, for whoever has no browser and to see what has changed.
+export function backInWords(data, word) {
+  const back = backOf(data, word);
+  if (!back.short) return "";
+  const tree = (entries, depth = 1) => entries.flatMap((one) => [`${"  ".repeat(depth)}${one.label}${one.purpose ? ` - ${one.purpose}` : ""}`, ...tree(one.entries, depth + 1)]);
+  const part = (name, lines) => [`${word(`back.${name}`)}:`, ...lines].join("\n");
+  return [
+    part("short", [back.short]),
+    part("result", back.result.map((one) => `  ${one.text}   <- ${one.whoName}: ${one.note}`)),
+    part("ways", [word(back.anyHeld ? "back.ways.note" : "back.ways.none"), ...(back.anyOther ? [word("back.ways.other")] : []), ...back.ways.flatMap(({ when, steps }) => [`  ${when}`, ...steps.flatMap((one, i) => [
+      `  ${i + 1}. ${one.names.join(", ")}${one.shape.endsWith("decides") ? "" : ":"} ${one.says}`, ...one.asides.map(({ label, text }) => `       ${label} ${text}`),
+      ...(one.held ? [`       ${one.heldBy} ${word("held")} ${one.held}`] : []), ...(one.loose ? [`       ${word("loose")}`] : []),
+    ])])]),
+    ...(back.outside.length ? [part("outside", back.outside.map((one) => `  ${one.label} - ${one.is}\n    ${one.how}`))] : []),
+    part("fails", back.fails.map((one) => `  ${one.ifText} - ${one.then}`)),
+    part("keeps", [...back.scripts.flatMap(({ label, functions }) => [`  ${label}`, ...functions.map((one) => `    - ${one}`)]), word("back.keeps.note"), ...back.keeps.flatMap(({ promise, keepers }) => [`  ${promise}`, ...keepers.map((one) => `    - ${one.whoName}: ${one.means}`)])]),
+    part("setup", back.setup.length ? back.setup.map((one, i) => `  ${i + 1}. ${one.whoName}: ${one.does}`) : [word("back.setup.none")]),
+    part("files", tree(back.entries)),
+    part("commands", back.commands.length ? back.commands.map((one) => `  ${one.run}\n    ${one.says}`) : [word("back.commands.none")]),
+  ].join("\n\n");
+}
 export function prepare(data, word) {
   const { name } = data;
   const cards = (data.cards ?? []).map((card) => ({ ...card, sideName: SIDES[card.side], aboutLabel: word(data.other ? "about.other" : "about") }));
@@ -50,7 +128,7 @@ export function prepare(data, word) {
   return {
     ...data, cards, single, called: data.other ? name : `/${name}`, skillLabel: word("label.skill"), cardLabel: word("label.card"),
     getText: listed(data.get, () => "-"), howText: listed(data.how, (i) => `${i + 1}.`),
-    online, yesLabel: word(online ? "put.online" : "put.computer"),
+    online, yesLabel: word(online ? "put.online" : "put.computer"), ...backOf(data, word),
   };
 }
 
@@ -131,6 +209,7 @@ function start(given, main = document.querySelector("main"), send = throughLavis
   main.append(document.getElementById(data.view).content.cloneNode(true));
   document.title = data.called;
   fill(main, shown, word, (source) => markdown(source, data.images));
+  turnsOver(main.querySelector(".leaf"), word);
   const form = main.querySelector("form");
   form.dataset.lavishQuestion = data.key;
   const said = form.querySelector(".said");
@@ -263,6 +342,46 @@ function fill(node, data, word, doc) {
     else if (source) child.innerHTML = doc(data[source]);
     else fill(child, data, word, doc);
   }
+}
+
+// The sheet on the left turns over, and back the same way. The cards beside it stay as they are.
+function turnsOver(leaf, word) {
+  const corner = leaf.querySelector(".corner");
+  const [front, back] = ["front", "back"].map((side) => leaf.querySelector(`[data-side="${side}"]`));
+  if (!corner) return;
+  let turning = false;
+  const swap = () => {
+    [front.hidden, back.hidden] = [!front.hidden, front.hidden];
+    corner.textContent = word(front.hidden ? "turn.front" : "turn.back");
+    // The other side is read from its top.
+    if (leaf.getBoundingClientRect().top < 0) leaf.scrollIntoView();
+  };
+  // It turns around its middle, as seen from the middle of the window.
+  const half = (from, to, easing) => {
+    leaf.style.transformOrigin = `50% ${innerHeight / 2 - leaf.getBoundingClientRect().top}px`;
+    return leaf.animate([from, to].map((angle) => ({ transform: `perspective(2200px) rotateY(${angle}deg)` })), { duration: 280, easing, fill: "forwards" });
+  };
+  leaf.addEventListener("click", async (event) => {
+    if (!event.target.closest("[data-turn]") || turning) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) swap();
+    else {
+      turning = true;
+      const way = front.hidden ? -90 : 90;
+      document.documentElement.classList.add("turning");
+      leaf.classList.add("over");
+      const away = half(0, way, "ease-in");
+      await away.finished.catch(() => {});
+      swap();
+      away.cancel();
+      const here = half(-way, 0, "ease-out");
+      await here.finished.catch(() => {});
+      here.cancel();
+      leaf.classList.remove("over");
+      document.documentElement.classList.remove("turning");
+      turning = false;
+    }
+    corner.focus({ preventScroll: true });
+  });
 }
 
 // A card flies off the page to the right, and the next one lies under it. On the way back it comes

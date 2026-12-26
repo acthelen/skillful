@@ -44,11 +44,22 @@ export function folder(t) {
 export const fill = (repo, file) => writeFileSync(join(repo, file), read(repo, file).replace(/\{\{[^{}]*\}\}/g, "text").replace(/\[([^\]]+)\]\(https:[^)]+\)/g, "$1"));
 
 // A draft as it is when the person has said yes.
+// backFor: how it is built, with a keeper for each line in front.
+export const backFor = ({ get, how }, more = {}) => ({
+  short: "The agent counts, and rings once.",
+  result: [{ text: "Your tea is ready.", by: "agent", note: "the one ring" }, { text: "Green tea", by: "you", note: "what you said" }],
+  ways: [{ when: "You brew tea", steps: [{ who: "you", does: "Say which tea." }, { who: "agent", decides: "Is the tea ready?", free: "how strong it is", no: "It counts on." }, { who: "agent", does: "Rings once." }] }],
+  outside: [],
+  fails: [{ if: "The computer sleeps", then: "Nothing rings. You look at the clock." }],
+  keeps: [...get, ...how].map((line) => ({ line, by: [{ who: "agent", how: "is told so" }] })),
+  setup: [], files: [{ path: "SKILL.md", for: "what every agent reads" }], commands: [], ...more,
+});
 export const PARTS = {
   name: "teatime", line: "Tea, on time.", description: "Times tea. Use when the user brews tea. Not for coffee.",
   get: ["**One ring** - it rings once, when the tea is ready.", "**Any tea** - green, black or your own.", "**Quiet nights** - it never rings after ten."],
   how: ["**Say which tea.** Your agent knows how long it takes.", "**Do something else.** It counts the minutes.", "**Pour.** It has rung once."],
 };
+PARTS.back = backFor(PARTS);
 export const ANSWERED = ["start", "carried", "chosen", "again"].map((side) => ({ side, card: `Card about ${side}`, answer: side === "start" ? "Any tea, but <never> coffee." : `Yes to ${side}.`, by: "person" }));
 export function drafted(t, where = ["github"]) {
   const draft = join(folder(t), "draft");

@@ -96,7 +96,8 @@ const sentence = readme.match(/^Use https:\/\/github\.com\/([\w-]+)\/([\w.-]+?) 
 const owner = sentence?.[1];
 // A README is for GitHub: a skill that stays on one computer has none, and needs none.
 const chosen = isRepo && !bare ? resolve(root, git("rev-parse", "--git-path", "skillful/draft.json").stdout.trim()) : "";
-const goes = existsSync(chosen) ? JSON.parse(readFileSync(chosen, "utf8")).where ?? [] : [];
+const planned = existsSync(chosen) ? JSON.parse(readFileSync(chosen, "utf8")) : {};
+const goes = planned.where ?? [];
 const shared = goes.some((one) => ["github", "public"].includes(one)) || Boolean(isRepo && git("remote").stdout.trim());
 
 // --- what the person approves: references/describing-the-skill.md says why ---
@@ -111,7 +112,7 @@ const TRADE = /\b(README|SKILL\.md|repositor(?:y|ies)|repo|commits?|GitHub|front
 // The agent called "it": beside a message or a page nobody can tell which one is meant.
 const AGENT_IT = /\bit (?:also |then |only |never |always |can(?:'t)? |could(?:n't)? |will |won't |doesn't |didn't )?(?:left|writes?|reads?|asks?|tells?|picks?|chooses?|decides?|guess(?:es)?|looks?|checks?|knows?|remembers?|waits?|thinks?|sends?|makes?)\b[^.?!]{0,30}/i;
 async function draft() {
-  await section("the five parts have the default form", () => {
+  await section("the five parts and how it is built have the default form", async () => {
     let given;
     try {
       given = JSON.parse(text.get("draft.json") ?? "");
@@ -130,6 +131,10 @@ async function draft() {
     }
     const said = [["line", line], ["description", description], ...[["get", get], ["how", how]].flatMap(([slot, list]) => (Array.isArray(list) ? list.map((one) => [slot, one]) : []))];
     for (const [slot, body] of said) if (TRADE.test(body)) look(`draft.json, "${slot}": "${body.match(TRADE)[0]}" is a word of people who make software. Can it be said plainly?`);
+    // How it is built, on the back of the page. This copy may stand alone in .git/hooks, without the other file.
+    const { faultsOfBack, JARGON, noSkill, sentencesOfBack } = await import("./check-the-back.mjs");
+    for (const fault of faultsOfBack(given, noSkill(given.answered))) fail(`draft.json: ${fault}`);
+    for (const body of sentencesOfBack(given.back)) if (JARGON.test(body)) look(`draft.json, "back": "${body.match(JARGON)[0]}" is jargon. Say it plainly, or explain it in the same line: ${body}`);
     const onCards = (Array.isArray(given.cards) ? given.cards : []).flatMap((card, i) => [card.title, card.scene, card.open, ...(card.choices ?? []).flatMap((one) => [one.say, one.for])].map((one) => [`card ${i + 1}`, one ?? ""]));
     for (const [slot, body] of [...said, ...onCards]) if (AGENT_IT.test(body)) look(`draft.json, "${slot}": "${body.match(AGENT_IT)[0]}": if "it" is the agent, say "the agent"`);
   });
@@ -219,7 +224,8 @@ async function form() {
       const inside = files.filter((f) => f.startsWith(`${folder}/`)).map((f) => f.slice(folder.length + 1));
       for (const part of inside) if (part !== "SKILL.md" && !/^(references|scripts|assets)\//.test(part)) fail(`${folder}/${part}: beside SKILL.md there are only references/, scripts/ and assets/`);
       for (const from of inside.filter((f) => f.endsWith(".md") && !f.startsWith("assets/"))) {
-        for (const [, named] of text.get(`${folder}/${from}`).matchAll(/(?<![\w/.-])((?:references|scripts|assets)\/[\w./-]*\w)/g)) {
+        // Not in an example of data: that one names the files of an invented skill.
+        for (const [, named] of text.get(`${folder}/${from}`).replace(/^```json\n[^]*?^```$/gm, "").matchAll(/(?<![\w/.-])((?:references|scripts|assets)\/[\w./-]*\w)/g)) {
           if (!existsSync(join(root, folder, named))) fail(`${folder}/${from} names ${named}, which is not there`);
         }
       }
@@ -243,7 +249,17 @@ async function form() {
     });
   }
 
+  if (planned.back && names.length === 1) await section("the back of the page says what is really there", () => built(names[0], planned.back));
   if (text.has("README.md")) await page(names[0]);
+}
+// What the person can read on the back, beside the files: each one named there is there, and none is missing.
+function built(name, { files: told = [] }) {
+  const folder = `skills/${name}/`;
+  const inside = files.filter((f) => f.startsWith(folder)).map((f) => f.slice(folder.length));
+  const said = told.map((one) => one.path).filter((path) => /^(?:SKILL\.md$|(?:scripts|references|assets)\/)/.test(path));
+  const WHERE = 'Correct "back" in .git/skillful/draft.json, or the skill';
+  for (const path of said) if (!inside.includes(path)) fail(`the back of the page names ${path}, which is not in the skill. ${WHERE}`);
+  for (const path of inside) if (!said.includes(path)) fail(`${path} is in the skill, and the back of the page doesn't name it. ${WHERE}`);
 }
 
 
