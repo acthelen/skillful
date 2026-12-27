@@ -30,6 +30,9 @@ skill?** What you find changes the front, now:
 | Somebody may want it different: a time, an amount, a folder, who does what | If the skill has a setup, the setup asks for it, and a settings file on their computer keeps it. A skill that has none gets none for this: they say it each time, or the agent asks. What shall be the same everywhere may stand in the script |
 | A script, a file or a setting that serves no line | Leave it out |
 
+**Go through everything that was chosen and set, too.** Each thing stands by its name under `does` of the file that holds it:
+"leaves out photos under one megabyte", not "the usual limits". What stands nowhere is lost, and nobody notices.
+
 Then follow one real occasion through the plan, from what they say to what they hold in their hands, and one
 where something fails. Wherever you would have to say "somehow", something is missing.
 
