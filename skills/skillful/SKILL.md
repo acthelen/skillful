@@ -90,6 +90,13 @@ end, and seldom the last topic or the hardest part of the conversation, such as 
 
 The line is this sentence, only shorter. The name, the description, its trigger and every card are about it too.
 
+**Are there two jobs in the conversation?** Two, if somebody could want the one and have no use for the other:
+baking the bread, and a sign for the shop door. That the second came up on the way or at the end doesn't
+make it a part of the first. What the first needs to get done, such as a setup, a detour or a repair, is no second
+job. If there are two, ask in the chat before you go on, and wait: name both, say which one you take the
+skill to be about, and ask whether the other belongs to it or is a thing of its own. Never take it in as one more
+point, and never ask it later as a small question among others.
+
 Then make two lists for yourself, in a file outside DRAFT. If the beginning of the conversation is missing
 from your memory, look for the saved conversation, or else tell them from where on you know it.
 
