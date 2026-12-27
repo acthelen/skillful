@@ -93,7 +93,9 @@ end, and seldom the last topic or the hardest part of the conversation, such as 
   ran too hot was mended, and bread is baked without it. The next agent works out such a thing when it comes;
   one line in the instructions is the most it gets.
 
-The line is this sentence, only shorter. The name, the description, its trigger and every card are about it too.
+The line is this sentence, only shorter. The name, the description, its trigger and every card are about it too. If the
+second gap says "their standard settings", none of them names a single setting as if that were the job, nor what the settings
+are good for.
 
 **Are there two jobs in the conversation?** Two, if somebody could want the one and have no use for the other:
 baking the bread, and a sign for the shop door. That the second came up on the way or at the end doesn't
