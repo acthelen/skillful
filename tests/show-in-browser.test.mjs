@@ -1,8 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { ANSWERED, backFor, change, commit, drafted, finished, git, json, node, PARTS, read, word } from "./test-helpers.mjs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { delimiter, dirname, join } from "node:path";
+import { spawnSync } from "node:child_process";
+import { ANSWERED, backFor, change, commit, drafted, env, finished, folder, git, json, node, PARTS, read, scripts, word } from "./test-helpers.mjs";
 import { KINDS, SIDES } from "../skills/skillful/assets/browser-page/page.js";
 
 const show = (...args) => node("show-in-browser.mjs", ...args);
@@ -229,4 +230,44 @@ test("the finished skill is shown only after the check, as its files say it, and
   assert.ok(out.includes(`they approved: ${PARTS.description}\nit now says : ${now}\n`), out);
   assert.ok(read(join(repo, ".."), "review.html").includes(now));
   assert.equal(git(repo, "status", "--porcelain"), "");
+});
+
+test("a page that is refused ends the command at once: nothing is sent, and nobody waits on the old page", { skip: process.platform === "win32" }, (t) => {
+  // In place of npx a program that writes down how it was called, and answers as the person would.
+  const place = folder(t);
+  writeFileSync(join(place, "npx"), `#!/bin/sh\necho "$*" >> "${join(place, "calls")}"\necho their answers\nexit 7\n`, { mode: 0o755 });
+  const calls = () => (existsSync(join(place, "calls")) ? readFileSync(join(place, "calls"), "utf8").trim().split("\n") : []);
+  const wait = (...args) => spawnSync(process.execPath, [join(scripts, "show-in-browser.mjs"), ...args], { encoding: "utf8", env: { ...env, PATH: `${place}${delimiter}${env.PATH}` }, timeout: 60_000 });
+  const page = join(place, "the draft.html");
+  const reply = join(place, "reply.md");
+  writeFileSync(reply, "Worked in.");
+
+  const { draft, cards } = withCards(t);
+  assert.equal(show(draft, page).code, 0);
+  const old = readFileSync(page, "utf8");
+  const second = (scene) => json(draft, "draft.json", { round: 2, answered: ANSWERED.slice(0, 1), cards: [{ ...cards[1], title: "Is this new?", scene }] });
+  second("");
+  const refused = wait(draft, page, "--wait", "--reply", reply);
+  assert.equal(refused.status, 1);
+  assert.match(refused.stderr, /it needs "title", "scene" and "open"/);
+  assert.deepEqual(calls(), []);
+  assert.equal(readFileSync(page, "utf8"), old);
+
+  second("It is four o'clock.");
+  const waited = wait(draft, page, "--wait", "--reply", reply);
+  assert.deepEqual(calls(), [`-y --prefer-offline lavish-axi@latest poll ${page} --agent-reply-file ${reply}`]);
+  assert.match(waited.stdout, /their answers/);
+  assert.equal(waited.status, 7);
+  assert.equal(dataOf(readFileSync(page, "utf8")).round, 2);
+
+  // What could change their yes is told before anybody waits for it.
+  const repo = finished(t);
+  const same = wait(repo, page, "--wait");
+  assert.equal(calls().length, 2, same.stderr);
+  assert.equal(calls()[1], `-y --prefer-offline lavish-axi@latest poll ${page}`);
+  change(repo, "skills/teatime/SKILL.md", "brews tea.", "brews green tea.");
+  commit(repo);
+  const other = wait(repo, page, "--wait");
+  assert.ok(other.stderr.includes(`Then: npx -y --prefer-offline lavish-axi@latest poll "${page}"\n`), other.stderr);
+  assert.equal(calls().length, 2);
 });
