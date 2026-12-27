@@ -1,7 +1,10 @@
 #!/usr/bin/env node
 // show-in-browser.mjs - make the page on which the person decides.
 //
-// usage: node show-in-browser.mjs FOLDER [PAGE.html]
+// usage: node show-in-browser.mjs FOLDER [PAGE.html [--wait [--reply FILE]]]
+//
+// --wait then waits with Lavish for the answers, and with --reply first sends what is in FILE. A page
+//   that is refused ends the command with the reason: nothing is sent, and nothing waits on an old page.
 //
 // FOLDER is a draft from create-skill-files.mjs: shows one round of its draft.json: the
 //   skill in five parts (name, line, description, get, how) and beside it the cards, one at a
@@ -14,7 +17,7 @@
 //   looked at. Tell them in the chat what of it could change their yes.
 //
 // The page is assets/browser-page/page.html with style.css and page.js, the same for everybody.
-// Without PAGE.html it prints the same as text. Sends nothing anywhere.
+// Without PAGE.html it prints the same as text. Without --wait it sends nothing anywhere.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, extname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -30,12 +33,14 @@ function stop(message) {
 }
 let parsed;
 try {
-  parsed = parseArgs({ allowPositionals: true });
+  parsed = parseArgs({ allowPositionals: true, options: { wait: { type: "boolean" }, reply: { type: "string" } } });
 } catch (error) {
   stop(error.message);
 }
 const [given, target, ...rest] = parsed.positionals;
-if (!given || rest.length) stop("usage: node show-in-browser.mjs FOLDER [PAGE.html]");
+const { wait, reply } = parsed.values;
+if (!given || rest.length || (wait && !target) || (reply !== undefined && !wait)) stop("usage: node show-in-browser.mjs FOLDER [PAGE.html [--wait [--reply FILE]]]");
+if (reply !== undefined && !existsSync(reply)) stop(`there is no reply in ${reply}`);
 const folder = resolve(given);
 const read = (file) => (existsSync(join(folder, file)) ? readFileSync(join(folder, file), "utf8").replaceAll("\r\n", "\n") : "");
 const json = (path) => {
@@ -296,6 +301,7 @@ function finished() {
   // Only for the agent, never on the page.
   for (const { kind, line } of changed) console.error(`${kind === "minus" ? "they approved" : "it now says "}: ${line}`);
   for (const look of looks) console.error(`look at: ${look}`);
+  return changed.length + looks.length;
 }
 
 // --- fill the template, or print -----------------------------------------
@@ -314,5 +320,15 @@ function show(data, inWords) {
   console.log(`wrote ${target}`);
 }
 
-if (isDraft) draft();
-else finished();
+const toTell = isDraft ? draft() : finished();
+if (wait) {
+  const lavish = ["-y", "--prefer-offline", "lavish-axi@latest", "poll", target, ...(reply === undefined ? [] : ["--agent-reply-file", reply])];
+  // What could change their yes comes before the wait, or the agent reads it only after the yes.
+  if (toTell) console.error(`not waiting yet: tell them in the chat what matters of the above. Then: npx ${lavish.map((one) => (/\s/.test(one) ? `"${one}"` : one)).join(" ")}`);
+  else {
+    const windows = process.platform === "win32";
+    const { status, error } = spawnSync("npx", windows ? lavish.map((one) => `"${one}"`) : lavish, { stdio: "inherit", shell: windows });
+    if (error) stop(`cannot start Lavish: ${error.message}`);
+    process.exitCode = status ?? 1;
+  }
+}

@@ -104,12 +104,15 @@ afterwards if they didn't select it.
 selected or wrote, in their words. `agent` is for what they left to you, and for every card you
 answered yourself. Never put your own answer in their name: a rule of the skill may rest on it.
 
-Make the page again with the same command. It is the same page at the same address, and it reloads
-by itself. Then, last of all:
+Last of all make the page again and wait, in one command. It is the same page at the same address, and
+it reloads by itself:
 
 ```sh
-npx -y --prefer-offline lavish-axi@latest poll DRAFT/draft.html --agent-reply-file REPLY
+node "$HERE/scripts/show-in-browser.mjs" DRAFT DRAFT/draft.html --wait --reply REPLY
 ```
+
+**If it refuses something, it ends at once, and they still see the old page.** Mend that and run it again.
+Tell them that the next questions are there only once it waits.
 
 REPLY is a file outside DRAFT. It has one short line for each answer: what they said, and what the
 skill does now because of it. Reply only when all of it is in the text, because the reply ticks
@@ -132,13 +135,13 @@ page, then wait:
 
 ```sh
 npx -y --prefer-offline lavish-axi@latest reply DRAFT/draft.html --agent-reply-file REPLY
-node "$HERE/scripts/show-in-browser.mjs" REPO DRAFT/draft.html
-npx -y --prefer-offline lavish-axi@latest poll DRAFT/draft.html
+node "$HERE/scripts/show-in-browser.mjs" REPO DRAFT/draft.html --wait
 ```
 
 If the skill turned out otherwise, the five parts say so: the description in `SKILL.md`, the others
 in `REPO/.git/skillful/draft.json`, or in the README if there is one. The script names every line
-that differs from what they approved. If it names one, it belongs in REPLY: send it before you wait.
+that differs from what they approved. If it names one, it doesn't wait yet: tell them first, then wait
+with the command it prints.
 A change they ask for here is worked into the skill, tried and checked like the rest, and shown
 again. After the yes: `npx -y --prefer-offline lavish-axi@latest end DRAFT/draft.html`.
 
