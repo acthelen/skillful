@@ -34,6 +34,7 @@ const CORE = [
   "skills/skillful/references/writing-the-skill.md",
   "skills/skillful/scripts/check-before-sharing.mjs",
   "skills/skillful/scripts/create-skill-files.mjs",
+  "skills/skillful/scripts/set-up-tools.sh",
   "skills/skillful/scripts/show-in-browser.mjs",
   "tests/trial-tasks.md",
 ];

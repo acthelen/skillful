@@ -2,7 +2,7 @@
 name: skillful
 description: "Turns an idea worked out in this conversation into a finished agent skill: helps the person say exactly what they want, builds and tries it, and puts it where they want it, installed for Claude Code, Codex or Gemini, or on GitHub. Also opens a private skill to the public safely. Use when the user calls /skillful, asks to make, package or ship what was just worked out as a skill, wants a skill they already have refined or redone, or wants to make a private skill public. Not for using or installing a skill, or for a quick fix to one."
 license: MIT
-compatibility: Needs git and Node.js 22.20 or later. Only for GitHub, if the person chooses it, the GitHub CLI, gh.
+compatibility: Needs Node.js 22.20 or later and git, and sets up a missing Node.js on Mac and Linux. Only for GitHub, if the person chooses it, the GitHub CLI, gh.
 metadata:
   short-description: "From an idea in a conversation to a finished skill"
 ---
@@ -17,10 +17,11 @@ So what goes into the skill comes first, in five short parts that anybody can re
 hypotheticals that show what is still open. Once the five parts say what they want, you build the
 skill to do what they say.
 
-To open a skill that has been private for a while, read
-`references/making-a-private-skill-public.md` and do that instead of the steps below.
-
 `$HERE` is the folder of this file.
+
+To open a skill that has been private for a while, read
+`references/making-a-private-skill-public.md` and, after step 0, do that instead of the other steps. It
+needs git from the start.
 
 ## Rules
 
@@ -33,6 +34,34 @@ To open a skill that has been private for a while, read
   same for everybody who uses this skill. You fill in the slots of `draft.json`, and nothing else.
 
 ## Steps
+
+### 0. Look for Node.js
+
+At every start, before anything else, look whether it is there. This changes nothing:
+
+```sh
+sh "$HERE/scripts/set-up-tools.sh"
+```
+
+**There:** not a word about it. **Missing or too old:** tell them in the chat, in an everyday sentence or two,
+what it is for, where it comes from, how big it is, and that they can use it for other things too. Ask once
+whether you may, and wait. After their yes run it with `--install`, and give it ten minutes. If it ends with
+"Tell them", say that in your next message, in one sentence, and go on. Change the settings of their terminal
+only after a yes to that.
+
+Your shell forgets, so **every later call begins with this line**. It finds Node.js, keeps Lavish from
+reporting its use, and gives up soon without a network:
+
+```sh
+export PATH="$HOME/.local/share/node24/bin:$PATH" LAVISH_AXI_TELEMETRY=0 npm_config_fetch_retries=1
+```
+
+**They say no, or it fails:** say so in one sentence, and ask the questions in the chat. Without Node.js no
+script here runs: write the files by hand, say before each yes that no program has checked them, and put
+nothing on GitHub.
+
+**Windows:** say that nobody has tried skillful there yet, and that they can install Node.js themselves from
+https://nodejs.org/en/download and git from https://git-scm.com.
 
 ### 1. Gather
 
@@ -133,6 +162,8 @@ they told you to go ahead alone, or let you decide a card, answer it yourself an
 "agent"`. It is never shown as their answer.
 
 ### 5. Build what they said yes to
+
+From here on git is needed. If the look said that it is missing, tell them now what the look says about it.
 
 ```sh
 node "$HERE/scripts/create-skill-files.mjs" NAME --build DRAFT --in FOLDER
