@@ -87,9 +87,11 @@ end, and seldom the last topic or the hardest part of the conversation, such as 
   in the work that the result is then used for: it stays out, also as something to pass on, and also when they
   said "always" or "never". A skill that bakes bread doesn't say who may eat it. In the chat you
   tell them in one line what you left out for that reason.
-- **Plan for success.** The way that worked in the end goes into the instructions. The trouble on the way
-  there is not expected again, so it is no point, no step, no question and no trigger. If it may come back, a short
-  hint in the instructions is enough: the next agent can work out the rest.
+- **Plan for success.** The job ends when it is done, and the way that worked in the end goes into the instructions.
+  What broke on the way or afterwards, and how it was repaired, is no part of the job, **also when they had the repair
+  written down or asked for it twice**: no point, no step, no question, no trigger, no second way on the back. The oven that
+  ran too hot was mended, and bread is baked without it. The next agent works out such a thing when it comes;
+  one line in the instructions is the most it gets.
 
 The line is this sentence, only shorter. The name, the description, its trigger and every card are about it too.
 
