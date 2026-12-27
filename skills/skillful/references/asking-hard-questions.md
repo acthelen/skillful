@@ -30,6 +30,10 @@ Its answers are real points of the conversation: nothing there yet, the program 
 up. If nothing was set up, they are stages of the work. Everything after that point goes into the skill.
 After what is written now, they stand in the order in which they came.
 
+**One card of round 1 asks how far the skill reaches**, unless they said so: on which computers, for which
+projects, for whom. Its `side` is `chosen`. Only here may an answer go further than the conversation did,
+and it says what hasn't been tried yet. What the skill can't do there, the five parts say.
+
 Start with three, or fewer if less is open. Each one more needs a line of the five parts that would be
 wrong without it. Six in a round are the most, and three rounds. A side where nothing is open has no
 question.
