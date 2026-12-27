@@ -187,6 +187,7 @@ done
 top="$(git rev-parse --show-toplevel)"
 hooks="$(cd "$(dirname "$0")" && pwd)"
 unset $(git rev-parse --local-env-vars)
+PATH="$HOME/.skillful/bin:$PATH"
 exec node "$hooks/check-before-sharing.mjs" "$top"
 `, { mode: 0o755 });
 for (const word of ["skillful", ...values.word]) if (word !== name) git(target, ["config", "--add", "check.word", word]);

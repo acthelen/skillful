@@ -28,7 +28,7 @@ Or install nothing and paste this:
 Use https://github.com/acthelen/skillful to make this into a skill
 ```
 
-It uses [Node.js](https://nodejs.org) and shows you pages in your browser with [Lavish](https://www.npmjs.com/package/lavish-axi).
+It uses [Node.js](https://nodejs.org) and shows you pages in your browser with [Lavish](https://www.npmjs.com/package/lavish-axi). If they're missing on your Mac or Linux computer, your agent asks, and then sets them up in a folder of their own.
 
 ## What you get
 

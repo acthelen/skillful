@@ -60,6 +60,9 @@ let fails = 0;
 let looks = 0;
 const fail = (text) => (fails++, console.log(`FAIL  ${text}`));
 const look = (text) => (looks++, console.log(`look  ${text}`));
+// A draft is checked before anybody needs git. On a Mac without it, calling git opens a window of Apple.
+const noGit = values.draft && process.platform === "darwin" && spawnSync("xcode-select", ["-p"]).status !== 0;
+const run = (...args) => (noGit ? "" : spawnSync("git", args, { encoding: "utf8", maxBuffer: 1 << 29 }).stdout) ?? "";
 const git = (...args) => spawnSync("git", ["-C", root, ...args], { encoding: "utf8", maxBuffer: 1 << 29 });
 async function section(title, run) {
   const before = fails + looks;
@@ -68,7 +71,7 @@ async function section(title, run) {
 }
 
 // --- read everything -----------------------------------------------------
-const bare = git("rev-parse", "--is-bare-repository").stdout.trim() === "true";
+const bare = run("-C", root, "rev-parse", "--is-bare-repository").trim() === "true";
 const isRepo = bare || existsSync(join(root, ".git"));
 if (!isRepo && !values.search && !values.draft) stop(`${root} is not the top folder of a git repository`);
 let files = [];
@@ -331,7 +334,7 @@ const escaped = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const own = [
   ["this computer's user name", userInfo().username],
   ["this computer's name", hostname().split(".")[0]],
-  ["the name in this computer's git settings", spawnSync("git", ["config", "--global", "user.name"], { encoding: "utf8" }).stdout ?? ""],
+  ["the name in this computer's git settings", run("config", "--global", "user.name")],
   ...words.map((word) => ["a name to keep out", word]),
 ].filter(([, w]) => plain(w).length > 1 && !GENERIC.has(plain(w)) && plain(w) !== plain(owner ?? ""));
 const KEYS = /-----BEGIN [A-Z ]*PRIVATE KEY-----|\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_\w{20,}|sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|xox[abprs]-[\w-]{10,}|AIza[\w-]{30,}|npm_[A-Za-z0-9]{30,}|glpat-[\w-]{18,}|tskey-[\w-]{10,}|tk_[a-z0-9]{29}|eyJ[\w-]{10,}\.eyJ[\w-]{10,})/g;

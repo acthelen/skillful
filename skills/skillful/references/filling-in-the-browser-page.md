@@ -9,7 +9,7 @@
 - After each round
 - The final review
 - The finished skill
-- Without a browser
+- Without a browser, or without Lavish
 
 They see the same page again and again: in each round of questions, in the final review before
 building, and with the finished skill before installing.
@@ -39,13 +39,13 @@ where they can read it and object.
 
 ## Making a page and showing it
 
-[Lavish](https://www.npmjs.com/package/lavish-axi) shows it and brings the answer back:
+[Lavish](https://www.npmjs.com/package/lavish-axi) shows it and brings the answer back. The line from
+step 0 of `SKILL.md` goes before this, as before every call:
 
 ```sh
-export LAVISH_AXI_TELEMETRY=0   # it would report its use otherwise
 node "$HERE/scripts/show-in-browser.mjs" DRAFT DRAFT/draft.html
-npx -y lavish-axi DRAFT/draft.html
-npx -y lavish-axi poll DRAFT/draft.html
+lavish-axi DRAFT/draft.html
+lavish-axi poll DRAFT/draft.html
 ```
 
 Tell them the address before you wait. If your tool ends `poll`, run it
@@ -105,7 +105,7 @@ Make the page again with the same command. It is the same page at the same addre
 by itself. Then, last of all:
 
 ```sh
-npx -y lavish-axi poll DRAFT/draft.html --agent-reply-file REPLY
+lavish-axi poll DRAFT/draft.html --agent-reply-file REPLY
 ```
 
 REPLY is a file outside DRAFT. It has one short line for each answer: what they said, and what the
@@ -128,18 +128,18 @@ First tell them in the chat what could change their yes, as step 8 of `SKILL.md`
 page, then wait:
 
 ```sh
-npx -y lavish-axi reply DRAFT/draft.html --agent-reply-file REPLY
+lavish-axi reply DRAFT/draft.html --agent-reply-file REPLY
 node "$HERE/scripts/show-in-browser.mjs" REPO DRAFT/draft.html
-npx -y lavish-axi poll DRAFT/draft.html
+lavish-axi poll DRAFT/draft.html
 ```
 
 If the skill turned out otherwise, the five parts say so: the description in `SKILL.md`, the others
 in `REPO/.git/skillful/draft.json`, or in the README if there is one. The script names every line
 that differs from what they approved. If it names one, it belongs in REPLY: send it before you wait.
 A change they ask for here is worked into the skill, tried and checked like the rest, and shown
-again. After the yes: `npx -y lavish-axi end DRAFT/draft.html`.
+again. After the yes: `lavish-axi end DRAFT/draft.html`.
 
-## Without a browser
+## Without a browser, or without Lavish
 
 Leave out the name of the page: `show-in-browser.mjs DRAFT` prints the same as text. Show that and
 stop.
