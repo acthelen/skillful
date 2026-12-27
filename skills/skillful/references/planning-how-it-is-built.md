@@ -27,7 +27,11 @@ skill?** What you find changes the front, now:
 | It must be the same every time, and only an instruction says so | Give it a script, an example to copy, or a softer line |
 | Nobody does a step, or nothing starts it: "every evening", and no agent is open | Find what does. If there are two ways and they set up different things, it is a question for them. If not, a plain line |
 | Something can go wrong that costs them something | It belongs in front, in the step where it happens |
+| Somebody may want it different: a time, an amount, a folder, who does what | If the skill has a setup, the setup asks for it, and a settings file on their computer keeps it. A skill that has none gets none for this: they say it each time, or the agent asks. What shall be the same everywhere may stand in the script |
 | A script, a file or a setting that serves no line | Leave it out |
+
+**Go through everything that was chosen and set, too.** Each thing stands by its name under `does` of the file that holds it:
+"leaves out photos under one megabyte", not "the usual limits". What stands nowhere is lost, and nobody notices.
 
 Then follow one real occasion through the plan, from what they say to what they hold in their hands, and one
 where something fails. Wherever you would have to say "somehow", something is missing.
@@ -83,12 +87,12 @@ explains what a script is. Say each thing once: nobody reads a long back.
 | --- | --- |
 | `short` | The answer to "how can it come out the same with every agent?", in two or three sentences: what the agent decides, and what the scripts hold it to |
 | `result` | What comes out, as it looks, line by line. `text` is the line with invented contents, `by` who writes it, `note` what it is. If nothing can be seen, what they notice |
-| `ways` | One use from beginning to end, drawn as bubbles, `when` says what starts it. **It is read at one glance**: at most six `steps`, a few words each. A second way if something else can start it, above all if it starts by itself. That one ends where it meets the first: "Sends it, as above." |
+| `ways` | One use from beginning to end, drawn as bubbles, `when` says what starts it. **It is read at one glance**: at most six `steps`, a few words each. Each is one thing that somebody beside them would see happen, also what they do themselves: "Installs Whisper", "Say yes". "Sets everything up" is the whole job, and tells them nothing. **A step of theirs says what their hands do,** so that they could do it from the drawing alone: "Make an account, switch on Remote Login", not "Prepare the computer". A second way if something else can start it, above all if it starts by itself. That one ends where it meets the first: "Sends it, as above." |
 | `steps` | `who` and `does`. A script can have `stops`, what it refuses. Two kinds of step are different: |
 | ... the agent judges | `who` is `agent`, and instead of `does` it has `decides`, the question it answers for itself: "Is this worth a page?" `free`: what the agent may choose there. `no`: what happens on a no, for a question of yes or no. On a yes it goes on, so ask "Can everybody read this?", not "Is anything private?". `held`: the script that holds the agent there, `by`, and what it doesn't let the agent do, `stops`. **Whatever a script refuses of what the agent decided stands here**, not later at the step of the script. Without `held` the page says that only the instructions hold there. **Show every decision that changes what they get** |
 | ... it starts by itself | `who` is `itself`. `on`: `on` and `name` for Mac, Windows and Linux, or for the one service that does it. Where it isn't possible yet, that is the `name`. `does`: what it starts and when, with a day and an hour as an example. `set`: who sets it up, and when. `asleep` and `off`: what happens if the computer sleeps or is off then, also when nobody is told. If an agent is started, that agent is a step of its own, with what it decides while nobody watches |
 | `outside` | Each app or service: its `name`, what it really `is`, and `how` the skill reaches it and who sets that up |
-| `fails` | One to three things that really can go wrong: `if`, and in `then` what happens and how they hear of it. If nothing notices it, say so |
+| `fails` | One to three things that can go wrong for anybody, any time, because of how the skill works: `if`, and in `then` what happens and how they hear of it. If nothing notices it, say so. What only went wrong this once is none of them |
 | `keeps` | One entry for every point of `get` and `how`: the `line`, letter for letter, and `by`, one or two keepers, each with `who` and `how` |
 | `setup` | The first time, in order, with `who` and `does` |
 | `files` | Every file of the skill, seen from its folder, and those it makes on their computer, with their place: `~/.config/NAME/settings`. `for` says what it is for. **A script also has `does`**, the list of what it does. No tests, no README |

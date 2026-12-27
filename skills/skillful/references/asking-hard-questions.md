@@ -14,7 +14,7 @@
 A card is one question, a hypothetical. A skill documents a system that was built in the conversation,
 so that it can be set up and used again. The cards settle **which parts of the work go into the
 skill**, never how the finished skill behaves in a special case. An incident from the conversation is
-never the question.
+never the question, nor whether the skill helps when it happens again.
 
 ## Four sides
 
@@ -27,8 +27,14 @@ never the question.
 
 **The first card of round 1 is always `start`**, also where it seems settled, and it is asked only once.
 Its answers are real points of the conversation: nothing there yet, the program is there, all is set
-up. If nothing was set up, they are stages of the work. Everything after that point goes into the skill.
+up. If nothing was set up, they are stages of the work.
+None of them is an obstacle that was in the way this time, such as a shop that was closed: what the skill does about it is a
+plain line. Everything after that point goes into the skill.
 After what is written now, they stand in the order in which they came.
+
+**One card of round 1 asks how far the skill reaches**, unless they said so: on which computers, for which
+projects, for whom. Its `side` is `chosen`. Only here may an answer go further than the conversation did,
+and it says what hasn't been tried yet. What the skill can't do there, the five parts say.
 
 Start with three, or fewer if less is open. Each one more needs a line of the five parts that would be
 wrong without it. Six in a round are the most, and three rounds. A side where nothing is open has no
@@ -52,7 +58,7 @@ says what it changes in the five parts, the first "nothing".
 - **Whether what they decided was right**: the service, the program, the way it was done. Whether a
   part of it comes along may be one. What is settled does not come back, not even in a scene.
 - **What they corrected**. It is a plain line, unless it is open whether they meant it once or for good.
-- **A limit** they set, or that follows from how the whole thing works, with all that falls under it. If
+- **A limit** they set for this job, or that follows from how the whole thing works, with all that falls under it. If
   they said "never", a wish beside it opens nothing, neither whether nor how much. It is a fixed line in
   the five parts: "No recording leaves your computer."
 - **What you settle yourself**: the name of a file, the order of two steps.

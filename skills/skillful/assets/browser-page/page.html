@@ -56,12 +56,12 @@
     <h2 data-word="back.fails">If something goes wrong</h2>
     <dl class="pairs"><div data-each="fails"><dt data-md="if"></dt><dd data-md="then"></dd></div></dl>
     <h2 data-word="back.keeps">What keeps each promise</h2>
-    <dl class="pairs scripts" data-if="scripts"><div data-each="scripts"><dt><span class="script" data-text="label"></span></dt><dd><ul><li data-each="functions" data-md="it"></li></ul></dd></div></dl>
     <p class="hint" data-word="back.keeps.note">Where it says "your agent", the agent has an instruction to follow, and no program checks it.</p>
-    <dl class="keeps pairs">
-      <div data-each="keeps">
-        <dt data-md="promise"></dt>
-        <dd data-each="keepers"><span data-set="class:kind" data-text="whoName"></span> <span data-md="means"></span></dd>
+    <dl class="keeps">
+      <div data-each="keepers">
+        <dt><span data-set="class:kind" data-text="whoName"></span></dt>
+        <dd data-if="functions"><ul><li data-each="functions" data-md="it"></li></ul></dd>
+        <dd data-each="promises"><b data-md="promise"></b> <span data-md="means"></span></dd>
       </div>
     </dl>
     <h2 data-if="setup" data-word="back.setup">Set up once, in this order</h2>

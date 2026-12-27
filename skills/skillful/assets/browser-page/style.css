@@ -82,7 +82,7 @@ small { display: block; line-height: 1.35; font-weight: 400; }
 .back .pairs > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); gap: 0 16px; }
 .pairs dt { grid-row: 1 / span 3; }
 .pairs dd { grid-column: 2; }
-.result b::after, .setup b::after, .keeps :is(.you, .agent, .other)::after { content: ":"; }
+.result b::after, .setup b::after, .keeps dd > b::after { content: ":"; }
 .back dl > div + div { border-top: var(--border) solid var(--line); }
 /* what comes out, as it looks, and beside each line who writes it */
 .result { padding: 0; border: var(--border) solid var(--edge); background: var(--paper); }
@@ -116,13 +116,13 @@ small { display: block; line-height: 1.35; font-weight: 400; }
 .way li + li::before { content: ""; position: absolute; top: -30px; left: var(--axis); height: 24px; border-left: var(--border) solid; }
 .way li + li::after { content: ""; position: absolute; top: -9px; left: calc(var(--axis) - 4.5px); border: 5px solid transparent; border-top: 7px solid; border-bottom: 0; }
 .way .yes { position: absolute; top: -28px; left: calc(var(--axis) + 10px); color: var(--good); font-weight: 600; }
-/* what keeps a promise: a script, the agent or the person */
-.keeps dd > :first-child { font-weight: 600; }
+/* who keeps promises, each once: a script with what it does, the agent, the person */
+.keeps dt { margin-bottom: 3px; overflow-wrap: anywhere; }
+.keeps dd + dd { margin-top: 2px; }
 .back dl .script { padding: 0 5px; color: var(--on-accent); background: var(--accent); font: 13px/1.5 var(--mono); }
 .setup li { margin: 3px 0; }
-.scripts { margin-bottom: 14px; }
-.scripts li { margin: 0 0 2px; }
-.scripts ul { padding-left: 16px; }
+.keeps li { margin: 0 0 2px; }
+.keeps ul { padding-left: 16px; }
 /* the files, as folders in folders */
 .back .tree, .tree ul { padding: 0; list-style: none; }
 .tree ul { margin: 0 0 0 5px; }
