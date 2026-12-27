@@ -52,7 +52,7 @@ says what it changes in the five parts, the first "nothing".
 - **Whether what they decided was right**: the service, the program, the way it was done. Whether a
   part of it comes along may be one. What is settled does not come back, not even in a scene.
 - **What they corrected**. It is a plain line, unless it is open whether they meant it once or for good.
-- **A limit** they set, or that follows from how the whole thing works, with all that falls under it. If
+- **A limit** they set for this job, or that follows from how the whole thing works, with all that falls under it. If
   they said "never", a wish beside it opens nothing, neither whether nor how much. It is a fixed line in
   the five parts: "No recording leaves your computer."
 - **What you settle yourself**: the name of a file, the order of two steps.
