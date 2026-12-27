@@ -27,7 +27,7 @@ skill?** What you find changes the front, now:
 | It must be the same every time, and only an instruction says so | Give it a script, an example to copy, or a softer line |
 | Nobody does a step, or nothing starts it: "every evening", and no agent is open | Find what does. If there are two ways and they set up different things, it is a question for them. If not, a plain line |
 | Something can go wrong that costs them something | It belongs in front, in the step where it happens |
-| Somebody may want it different: a time, an amount, a folder, who does what | The setup asks for it, and a settings file on their computer keeps it. What shall be the same everywhere may stand in the script |
+| Somebody may want it different: a time, an amount, a folder, who does what | If the skill has a setup, the setup asks for it, and a settings file on their computer keeps it. A skill that has none gets none for this: they say it each time, or the agent asks. What shall be the same everywhere may stand in the script |
 | A script, a file or a setting that serves no line | Leave it out |
 
 Then follow one real occasion through the plan, from what they say to what they hold in their hands, and one
