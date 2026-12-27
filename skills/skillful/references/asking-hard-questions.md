@@ -14,7 +14,7 @@
 A card is one question, a hypothetical. A skill documents a system that was built in the conversation,
 so that it can be set up and used again. The cards settle **which parts of the work go into the
 skill**, never how the finished skill behaves in a special case. An incident from the conversation is
-never the question.
+never the question, nor whether the skill helps when it happens again.
 
 ## Four sides
 

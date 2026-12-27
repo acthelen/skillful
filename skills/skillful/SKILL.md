@@ -87,6 +87,9 @@ end, and seldom the last topic or the hardest part of the conversation, such as 
   in the work that the result is then used for: it stays out, also as something to pass on, and also when they
   said "always" or "never". A skill that bakes bread doesn't say who may eat it. In the chat you
   tell them in one line what you left out for that reason.
+- **Plan for success.** The way that worked in the end goes into the instructions. The trouble on the way
+  there is not expected again, so it is no point, no step, no question and no trigger. If it may come back, a short
+  hint in the instructions is enough: the next agent can work out the rest.
 
 The line is this sentence, only shorter. The name, the description, its trigger and every card are about it too.
 
