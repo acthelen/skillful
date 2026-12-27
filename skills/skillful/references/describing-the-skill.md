@@ -51,8 +51,9 @@ in single quotes, which name the job, so that a stranger who hears only that kno
 double quotes, never "I" or "you", and a possessive only where it is unclear without. If it costs
 money, deletes or sends: "Use only when ...".
 
-**What you get** begins with the system that was built, and how they get it. One point says, in
-their words, that every new agent gets these instructions and needs no explaining.
+**What you get** begins with the system that was built, and how they get it. What the next person would choose otherwise, such as a time,
+an amount or who looks it over, stands there as their choice: "every evening, at the time you choose", not "at six".
+One point says, in their words, that every new agent gets these instructions and needs no explaining.
 
 **How it works** keeps apart what is done once and what is done each time: first the setup, then the
 use. It has their part in it as well: what they choose, what they look at before it goes on. A real risk,
