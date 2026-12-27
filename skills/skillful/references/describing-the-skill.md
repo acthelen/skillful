@@ -46,8 +46,8 @@ They stand in `DRAFT/draft.json`.
 **The description** has two readers. The agent decides by it whether to use the skill, and the
 person sees when that will be. Three short sentences, about 300 characters at most: what it does,
 then that it is set up the first time; "Use when ..." with one or two things they would really type,
-in single quotes, which name the job, so that a stranger who hears only that knows what is wanted, and never
-"like last time"; "Not for ..." with what really sounds close. No colon, no list of examples, no
+in single quotes, which name the whole job and not one part of it, so that a stranger who hears only that knows what is
+wanted, and never "like last time"; "Not for ..." with what really sounds close. No colon, no list of examples, no
 double quotes, never "I" or "you", and a possessive only where it is unclear without. If it costs
 money, deletes or sends: "Use only when ...".
 
