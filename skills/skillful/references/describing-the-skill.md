@@ -63,6 +63,11 @@ of its step. One sentence says one thing. A semicolon, or an "and" or "but" with
 it, is one too many: leave that out, or keep it for the instructions of the finished skill. A limit
 that comes from how the whole thing works, or that they set, is a line of its own and never a question.
 
+**The five parts agree with each other.** An app, a service or a message that one of them names has its place in the
+description too, or in none of them. A wish from the conversation that they may have forgotten is a card, never slipped
+into a step. **And they ask for no more than the job needs:** a certain program, account or service is a condition only if nothing
+else would do.
+
 What you settled yourself is a plain line like the others: "The deck is one page for your browser."
 Then they can object to it.
 
