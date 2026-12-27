@@ -16,6 +16,11 @@ For somebody who has never seen a repository and doesn't want to. So in all five
   knows, and put it into the slot `verb`, in one word. "Manages", "keeps track of" and "helps with" fit any
   skill. Try to prove it wrong: who does it to whom, and could the other do the same back in the same way?
   If not, a word that people also use for a talk is wrong.
+- **If all the skill does is give every new one the same standards, the verb is that work:** "sets up",
+  "prepares", "fits out". What the standards are good for is not the verb and not the name. It may stand behind
+  them: a skill that puts the same lights, saddle and bell on every new bike "fits out your bikes for the city",
+  it doesn't "brighten" them, only because one of the things is a lamp. If the skill goes on being used after its
+  setup, this doesn't apply: the verb is then what happens each time.
 - **People often say a loose word for what they mean**, so don't just copy theirs. Somebody says
   "translate my recordings" and means typing them up, in the same language. The name goes before their words.
 - The verb, or its noun, is then the only word for it in the line, the description, the points and the steps.
