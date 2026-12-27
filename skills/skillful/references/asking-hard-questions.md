@@ -27,7 +27,9 @@ never the question, nor whether the skill helps when it happens again.
 
 **The first card of round 1 is always `start`**, also where it seems settled, and it is asked only once.
 Its answers are real points of the conversation: nothing there yet, the program is there, all is set
-up. If nothing was set up, they are stages of the work. Everything after that point goes into the skill.
+up. If nothing was set up, they are stages of the work.
+None of them is an obstacle that was in the way this time, such as a shop that was closed: what the skill does about it is a
+plain line. Everything after that point goes into the skill.
 After what is written now, they stand in the order in which they came.
 
 **One card of round 1 asks how far the skill reaches**, unless they said so: on which computers, for which
