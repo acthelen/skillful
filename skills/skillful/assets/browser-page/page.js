@@ -55,6 +55,12 @@ function backOf({ back, name, other }, word) {
     const kind = ["you", "agent"].includes(one) ? one : files.some(({ path }) => path === one) && one.startsWith("scripts/") ? "script" : "other";
     return { kind, whoName: ["you", "agent"].includes(one) ? word(`who.${one}`) : baseName(one) };
   };
+  // Whoever keeps promises stands there once, with all of them: the scripts in the order of the files, then the others.
+  const scripts = files.filter((one) => /^scripts\//.test(one.path));
+  const keepers = [...new Set([...scripts.map((one) => one.path), ...back.keeps.flatMap(({ by }) => by.map((one) => one.who))])].map((one) => ({
+    ...who(one), functions: scripts.find(({ path }) => path === one)?.does ?? [],
+    promises: back.keeps.flatMap(({ line, by }) => by.filter((keeper) => keeper.who === one).map(({ how }) => ({ promise: headOf(line), means: how }))),
+  }));
   const [mine, theirs] = [files.filter(({ path }) => INSIDE.test(path)), files.filter(({ path }) => !INSIDE.test(path))];
   return {
     ...back, backLabel: word("label.back"),
@@ -65,8 +71,7 @@ function backOf({ back, name, other }, word) {
       asides: ["free", "no", "stops", "set", "asleep", "off"].filter((tone) => one[tone]).map((tone) => ({ tone, label: word(`aside.${tone}`), text: one[tone] })),
       held: one.held?.stops ?? "", heldBy: one.held ? baseName(one.held.by) : "", loose: Boolean(one.decides && !one.held),
     })) })),
-    scripts: files.filter((one) => /^scripts\//.test(one.path)).map((one) => ({ label: baseName(one.path), functions: one.does })),
-    keeps: back.keeps.map(({ line, by }) => ({ promise: headOf(line), keepers: by.map((one) => ({ ...who(one.who), means: one.how })) })),
+    keepers,
     setup: back.setup.map((one) => ({ ...one, ...who(one.who) })),
     entries: [
       ...(mine.length ? [{ label: `${name}/`, purpose: other ? "" : word("files.skill"), entries: branches(mine) }] : []),
@@ -89,7 +94,7 @@ export function backInWords(data, word) {
     ])])]),
     ...(back.outside.length ? [part("outside", back.outside.map((one) => `  ${one.name} - ${one.is}\n    ${one.how}`))] : []),
     part("fails", back.fails.map((one) => `  ${one.if} - ${one.then}`)),
-    part("keeps", [...back.scripts.flatMap(({ label, functions }) => [`  ${label}`, ...functions.map((one) => `    - ${one}`)]), word("back.keeps.note"), ...back.keeps.flatMap(({ promise, keepers }) => [`  ${promise}`, ...keepers.map((one) => `    - ${one.whoName}: ${one.means}`)])]),
+    part("keeps", [word("back.keeps.note"), ...back.keepers.flatMap(({ whoName, functions, promises }) => [`  ${whoName}`, ...functions.map((one) => `    - ${one}`), ...promises.map((one) => `    ${one.promise} - ${whoName}: ${one.means}`)])]),
     ...(back.setup.length ? [part("setup", back.setup.map((one, i) => `  ${i + 1}. ${one.whoName}: ${one.does}`))] : []),
     part("files", tree(back.entries)),
     ...(back.commands.length ? [part("commands", back.commands.map((one) => `  ${one.run}\n    ${one.says}`))] : []),
